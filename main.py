@@ -10,6 +10,7 @@ st.set_page_config(
 
 SCRIPTS_DIR = Path(__file__).parent / "assets" / "scripts"
 STYLES_DIR = Path(__file__).parent / "assets" / "styles"
+COMPONENTS_DIR = Path(__file__).parent / "assets" / "components"
 
 def load_scripts(filename: str) -> str:
     return (SCRIPTS_DIR / filename).read_text(encoding="utf-8")
@@ -17,11 +18,15 @@ def load_scripts(filename: str) -> str:
 def load_styles(filename: str) -> str:
     return (STYLES_DIR / filename).read_text(encoding="utf-8")
 
+def load_components(filename: str) -> str:
+    return (COMPONENTS_DIR / filename).read_text(encoding="utf-8")
+
 # 按功能顺序注入样式
 combined_css = "\n\n".join([
     load_styles("base.css"),
     load_styles("landing.css"),
     load_styles("dashboard.css"),
+    load_styles("course_schedule.css"),
 ])
 
 st.markdown(f"<style>{combined_css}</style>", unsafe_allow_html=True)
@@ -29,16 +34,16 @@ st.markdown(f"<style>{combined_css}</style>", unsafe_allow_html=True)
 # 1. 首屏：纯黑背景 + Greetings + 中空正三角形滚动指引
 st.markdown(
     """
-    <section class="landing-section" aria-label="Landing">
-        <div class="greeting-wrap">
-            <h1 class="greeting-text">WELCOME BACK</h1>
-            <div class="greeting-subtitle">
-                <span class="typewriter">Every Minute Counts.</span>
+    <section class="landing-section" id="landing-section" aria-label="Landing">
+        <div class="landing-title-wrap">
+            <h1 class="landing-title">WELCOME BACK</h1>
+            <div class="landing-subtitle-wrap">
+                <span class="landing-typewriter">Every Minute Counts.</span>
             </div>
         </div>
         <button
-            id="scrollDownCue"
-            class="scroll-cue-btn"
+            id="landing-scroll-cue-btn"
+            class="landing-scroll-cue-btn"
             type="button"
             aria-label="向下翻页"
         >
@@ -55,9 +60,15 @@ st.markdown(
 # 2. 翻页后的Dashboard区域
 st.markdown(
     """
-    <section class="dashboard-section", id="dashboard-id">
+    <section class="dashboard-section" id="dashboard-section">
         <div class="dashboard-panel">
-            <div class="preview-module" id="course-schedule">
+            <div
+                class="preview-module"
+                id="course-schedule"
+                role="button"
+                tabindex="0"
+                aria-label="Open Course Schedule"
+            >
                 <div class="module-header">
                     <span class="module-index">01</span>
                     <h2 class="module-title">Course Schedule</h2>
@@ -89,13 +100,46 @@ st.markdown(
 )
 
 # 绑定点击三角形平滑滚动父页面的脚本（零高度占位）
+
+# 3. Course Schedule Page
+# 必须先渲染 HTML，再加载对应的 JS
+course_schedule_html = load_components("course_schedule.html")
+
+st.html(course_schedule_html)
+
+# 4. Scroll Cue
 scroll_js = load_scripts("scroll_cue.js")
 
 components.html(
-    """
+    f"""
     <script>
-    __SCROLL_CUE_JS__
+    {scroll_js}
     </script>
-    """.replace("__SCROLL_CUE_JS__", scroll_js),
+    """,
+    height=0,
+)
+
+
+# 5. Module Transition
+module_js = load_scripts("module_transition.js")
+
+components.html(
+    f"""
+    <script>
+    {module_js}
+    </script>
+    """,
+    height=0,
+)
+
+# Course Schedule functionality
+schedule_js = load_scripts("course_schedule.js")
+
+components.html(
+    f"""
+    <script>
+    {schedule_js}
+    </script>
+    """,
     height=0,
 )

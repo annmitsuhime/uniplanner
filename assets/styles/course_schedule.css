@@ -1,0 +1,543 @@
+
+/* =========================================
+   Course Schedule
+   ========================================= */
+
+.detail-surface {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.2) transparent;
+}
+
+.course-page {
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: clamp(32px, 5vw, 76px);
+    padding-top: clamp(48px, 5vw, 76px);
+
+    color: var(--text-primary);
+
+    font-family:
+        -apple-system, BlinkMacSystemFont,
+        "SF Pro Display", "Segoe UI",
+        "PingFang SC", sans-serif;
+}
+
+.course-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 56px;
+}
+
+.course-eyebrow,
+.section-index {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+}
+
+.course-page-header h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+}
+
+.course-page-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.course-week-label {
+    padding: 10px 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 30px;
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+}
+
+/* Section headings */
+
+.timetable-section {
+    margin-bottom: 64px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.section-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 450;
+}
+
+.section-description {
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 10px;
+}
+
+/* Timetable */
+
+.timetable-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.018);
+}
+
+.timetable-grid {
+    display: grid;
+    grid-template-columns: 66px repeat(5, minmax(115px, 1fr));
+    min-width: 700px;
+}
+
+.time-column,
+.day-column {
+    position: relative;
+    height: 960px;
+}
+
+.time-column {
+    border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+.time-label {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%);
+    text-align: center;
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 10px;
+}
+
+.day-column {
+    border-right: 1px solid rgba(255,255,255,0.07);
+}
+
+.day-column:last-child {
+    border-right: none;
+}
+
+.day-heading {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #171717;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+.day-body {
+    position: relative;
+    height: 960px;
+}
+
+.hour-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.hour-line {
+    height: 64px;
+    box-sizing: border-box;
+    border-bottom: 1px solid rgba(255,255,255,0.065);
+}
+
+/* Course blocks */
+
+.course-event {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+
+    box-sizing: border-box;
+    padding: 9px 8px;
+
+    overflow: hidden;
+    border-radius: 7px;
+
+    color: #fff;
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    border: 1px solid rgba(255,255,255,0.14);
+
+    transition:
+        filter 0.2s ease,
+        transform 0.2s ease;
+}
+
+.course-event:hover {
+    filter: brightness(1.2);
+    transform: scale(1.015);
+    z-index: 2;
+}
+
+.course-event-name {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.course-event-info {
+    font-size: 10px;
+    opacity: 0.85;
+    line-height: 1.4;
+}
+
+.course-event-time {
+    font-family: monospace;
+    font-size: 10px;
+    opacity: 0.9;
+}
+
+/* Course Management */
+
+.course-management {
+    padding-bottom: 40px;
+}
+
+.course-management-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+    gap: 20px;
+}
+
+.course-form-panel,
+.course-list-panel {
+    padding: 25px;
+    min-width: 0;
+
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 17px;
+
+    background: rgba(255,255,255,0.025);
+}
+
+.course-form-panel h3,
+.course-list-panel h3 {
+    margin: 0 0 25px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+#course-form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+#course-form label {
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+}
+
+#course-form input,
+#course-form select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+
+    border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 8px;
+
+    outline: none;
+    background: rgba(255,255,255,0.045);
+    color: var(--text-primary);
+
+    font-size: 12px;
+    font-family: inherit;
+}
+
+#course-form select option {
+    background: #202020;
+    color: #fff;
+}
+
+#course-form input:focus,
+#course-form select:focus {
+    border-color: rgba(255,255,255,0.4);
+}
+
+.course-time-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.course-time-fields > div {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.course-form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.course-form-actions button {
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.course-save-btn {
+    flex: 1;
+    border: 1px solid rgba(255,255,255,0.8);
+    background: #f0f0f0;
+    color: #111;
+}
+
+.course-cancel-btn {
+    border: 1px solid rgba(255,255,255,0.15);
+    background: transparent;
+    color: #fff;
+}
+
+.course-form-message {
+    min-height: 16px;
+    margin: 3px 0 0;
+    color: #e6a3a3;
+    font-size: 11px;
+}
+
+/* Course list */
+
+.course-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.course-list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+
+    background: rgba(255,255,255,0.025);
+}
+
+.course-list-color {
+    width: 4px;
+    align-self: stretch;
+    min-height: 38px;
+    border-radius: 5px;
+    flex-shrink: 0;
+}
+
+.course-list-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.course-list-info strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.course-list-info span {
+    display: block;
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.course-list-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.course-list-actions button {
+    padding: 7px 9px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.course-list-actions button:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.1);
+}
+
+.course-empty {
+    padding: 30px 0;
+    color: var(--text-muted);
+    text-align: center;
+    font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+    .course-management-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .course-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .section-description {
+        display: none;
+    }
+}
+
+@media (max-width: 500px) {
+    .course-page {
+        padding: 28px 16px;
+    }
+
+    .course-form-panel,
+    .course-list-panel {
+        padding: 17px;
+    }
+}
+
+/* Time axis alignment */
+
+.time-column,
+.day-column {
+    height: auto;
+}
+
+.time-heading {
+    height: 42px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: var(--text-muted);
+    font-size: 10px;
+    font-family: monospace;
+
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.time-body {
+    position: relative;
+    height: 960px;
+}
+
+.course-events {
+    position: absolute;
+    inset: 0;
+}
+
+/* ======================
+   Dashboard Mini Preview
+   ====================== */
+
+#course-schedule {
+    cursor: pointer;
+}
+
+#course-schedule .module-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.schedule-mini-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.schedule-mini-col {
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.schedule-mini-day {
+    text-align: center;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.schedule-mini-track {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+}
+
+.schedule-mini-block {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    border-radius: 3px;
+    opacity: 0.92;
+}
+
+.schedule-mini-empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-muted);
+}

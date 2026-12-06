@@ -106,3 +106,116 @@
         border-radius: 24px;
     }
 }
+
+
+/* =====================
+   Fullscreen Transition
+   ===================== */
+
+/* 全屏遮罩 */
+.detail-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    visibility: hidden;
+    pointer-events: none;
+
+    background: rgba(0, 0, 0, 0);
+
+    transition:
+        background 0.65s var(--ease-silk),
+        backdrop-filter 0.65s var(--ease-silk);
+}
+
+/* Overlay 开启 */
+.detail-overlay.active {
+    visibility: visible;
+    pointer-events: auto;
+
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(12px);
+}
+
+/* 从原模块扩展的页面容器 */
+.detail-surface {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+
+    box-sizing: border-box;
+    overflow: hidden;
+
+    border-radius: 22px;
+
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    transition:
+        top 0.85s var(--ease-silk),
+        left 0.85s var(--ease-silk),
+        width 0.85s var(--ease-silk),
+        height 0.85s var(--ease-silk),
+        border-radius 0.85s var(--ease-silk);
+}
+
+/* 全屏状态 */
+.detail-overlay.active .detail-surface {
+    top: 0;
+    left: 0;
+
+    width: 100vw;
+    height: 100dvh;
+
+    border-radius: 0;
+}
+
+/* 新页面关闭按钮 */
+.detail-close {
+    position: absolute;
+    top: 28px;
+    right: 32px;
+
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.04);
+    color: var(--text-primary);
+
+    font-size: 20px;
+    cursor: pointer;
+
+    opacity: 0;
+    transition:
+        opacity 0.35s ease,
+        background 0.3s ease;
+}
+
+.detail-overlay.active .detail-close {
+    opacity: 1;
+    transition-delay: 0.5s;
+}
+
+.detail-close:hover {
+    background: rgba(255,255,255,0.12);
+}
+
+/* 减少动态效果的用户设置 */
+@media (prefers-reduced-motion: reduce) {
+    .detail-overlay,
+    .detail-surface,
+    .detail-close {
+        transition-duration: 0.01ms;
+        transition-delay: 0ms;
+    }
+}

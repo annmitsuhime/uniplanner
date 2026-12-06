@@ -15,14 +15,14 @@ Landing 首屏行为与 Greetings 动画
     user-select: none;
 }
 
-.greeting-wrap {
+.landing-title-wrap {
     position: relative;
     text-align: center;
     padding: 0 24px;
     transform: translateY(-70px);
 }
 
-.greeting-text {
+.landing-title {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
         "PingFang SC", sans-serif;
@@ -67,7 +67,7 @@ Subtitle 动画
 ============= */
 
 /* Subtitle positioning */
-.greeting-subtitle {
+.landing-subtitle-wrap {
     position: absolute;
     top: calc(100% + 24px);
     left: 50%;
@@ -80,7 +80,7 @@ Subtitle 动画
 }
 
 /* Typewriter effect */
-.typewriter {
+.landing-typewriter {
     display: block;
     box-sizing: content-box;
     width: 0;
@@ -122,7 +122,7 @@ Subtitle 动画
    中空向上等边三角形：点击向下滚动
    ================================= */
 
-.scroll-cue-btn {
+.landing-scroll-cue-btn {
     --cue-delay: 3s;
 
     position: absolute;
@@ -169,8 +169,8 @@ Subtitle 动画
     will-change: transform;
 }
 
-.scroll-cue-btn:hover .triangle-outline,
-.scroll-cue-btn:focus-visible .triangle-outline {
+.landing-scroll-cue-btn:hover .triangle-outline,
+.landing-scroll-cue-btn:focus-visible .triangle-outline {
     fill: var(--text-primary);
     filter: drop-shadow(0 0 7px rgba(245, 245, 247, 0.25));
     animation: triangleTwirl 950ms cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -199,15 +199,15 @@ Subtitle 动画
     }
 }
 
-.scroll-cue-btn:focus-visible {
+.landing-scroll-cue-btn:focus-visible {
     outline: 1px solid rgba(245, 245, 247, 0.35);
     border-radius: 999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-    .scroll-cue-btn:hover .triangle-outline,
-    .scroll-cue-btn:focus-visible .triangle-outline {
+    .landing-scroll-cue-btn:hover .triangle-outline,
+    .landing-scroll-cue-btn:focus-visible .triangle-outline {
         animation: none;
     }
 }
@@ -243,7 +243,7 @@ Subtitle 动画
     }
 }
 
-.scroll-cue-btn svg,
-.scroll-cue-btn svg * {
+.landing-scroll-cue-btn svg,
+.landing-scroll-cue-btn svg * {
     pointer-events: none;
 }

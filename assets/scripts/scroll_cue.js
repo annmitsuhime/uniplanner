@@ -19,8 +19,8 @@
     parentWin.addEventListener("load", scrollToTopNow, { once: true });
 
     const bindScrollCue = () => {
-        const btn = parentDoc.getElementById("scrollDownCue");
-        const target = parentDoc.getElementById("dashboard-id");
+        const btn = parentDoc.getElementById("landing-scroll-cue-btn");
+        const target = parentDoc.getElementById("dashboard-section");
         if (btn && target && !btn.dataset.bound) {
             btn.dataset.bound = "true";
             btn.addEventListener("click", () => {
