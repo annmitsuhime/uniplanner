@@ -119,6 +119,8 @@
 
 /* 全屏遮罩 */
 .detail-overlay {
+    --detail-content-fade-duration: 160ms;
+
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -140,6 +142,19 @@
 
     background: rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(12px);
+}
+
+/* Keep the overlay visible until the reverse transition completes. */
+.detail-overlay.detail-overlay--closing {
+    visibility: visible;
+    pointer-events: auto;
+
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+}
+
+.detail-overlay.detail-overlay--closing .detail-overlay__close-button {
+    pointer-events: none;
 }
 
 /* 从原模块扩展的页面容器 */
@@ -222,8 +237,32 @@
     background: rgba(255,255,255,0.12);
 }
 
+/* Fade the content first; keep the surface itself visible. */
+.detail-overlay--fading .detail-overlay__surface > :not(.detail-overlay__close-button) {
+    animation: detail-overlay-content-fade
+        var(--detail-content-fade-duration) ease-out forwards;
+    pointer-events: none;
+}
+
+.detail-overlay.detail-overlay--fading .detail-overlay__close-button {
+    opacity: 0;
+    transition: opacity var(--detail-content-fade-duration) ease-out;
+    transition-delay: 0s;
+    pointer-events: none;
+}
+
+@keyframes detail-overlay-content-fade {
+    to {
+        opacity: 0;
+    }
+}
+
 /* 减少动态效果的用户设置 */
 @media (prefers-reduced-motion: reduce) {
+    .detail-overlay {
+        --detail-content-fade-duration: 0ms;
+    }
+
     .detail-overlay,
     .detail-overlay__surface,
     .detail-overlay__close-button {

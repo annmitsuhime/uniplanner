@@ -2,6 +2,8 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
+from textwrap import dedent
+
 st.set_page_config(
     page_title="Greetings",
     layout="wide",
@@ -25,6 +27,7 @@ def load_components(filename: str) -> str:
 combined_css = "\n\n".join([
     load_styles("base.css"),
     load_styles("landing.css"),
+    load_styles("weather_widget.css"),
     load_styles("dashboard.css"),
     load_styles("course_schedule.css"),
 ])
@@ -32,9 +35,49 @@ combined_css = "\n\n".join([
 st.markdown(f"<style>{combined_css}</style>", unsafe_allow_html=True)
 
 # 1. 首屏：纯黑背景 + Greetings + 中空正三角形滚动指引
-st.markdown(
+landing_html = dedent(
     """
     <section class="landing" id="landing" aria-label="Landing">
+        <div class="landing__weather weather-widget"
+             id="landing-weather-widget"
+             aria-label="Local weather">
+
+            <svg class="weather-widget__icon"
+                 id="weather-widget-icon"
+                 viewBox="0 0 96 96"
+                 aria-hidden="true"
+                 focusable="false">
+                <circle cx="48" cy="48" r="24"
+                        stroke-dasharray="3 7"/>
+            </svg>
+
+            <div class="weather-widget__details"
+                 role="status" aria-live="polite">
+
+                <span class="weather-widget__temperature"
+                      id="weather-widget-temperature">
+                    --°
+                </span>
+
+                <span class="weather-widget__condition"
+                      id="weather-widget-condition">
+                    Locating...
+                </span>
+
+                <button class="weather-widget__retry"
+                        id="weather-widget-retry"
+                        type="button" hidden>
+                    Try again
+                </button>
+
+                <span class="weather-widget__source"
+                      id="weather-widget-source" hidden>
+                    Data:
+                    <a href="https://open-meteo.com/">Open-Meteo</a>
+                    · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+                </span>
+            </div>
+        </div>
         <div class="landing__title-group">
             <h1 class="landing__title">WELCOME BACK</h1>
             <div class="landing__subtitle">
@@ -53,8 +96,26 @@ st.markdown(
         </button>
     </section>
     <div id="dashboard-start"></div>
+    """
+).strip()
+
+landing_html = "\n".join(
+    line for line in landing_html.splitlines()
+    if line.strip()
+)
+
+st.markdown(landing_html, unsafe_allow_html=True)
+
+# Landing Weather Widget
+weather_js = load_scripts("weather_widget.js")
+
+components.html(
+    f"""
+    <script>
+    {weather_js}
+    </script>
     """,
-    unsafe_allow_html=True,
+    height=0,
 )
 
 # 2. 翻页后的Dashboard区域
