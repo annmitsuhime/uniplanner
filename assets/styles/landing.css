@@ -3,125 +3,247 @@
 Landing 首屏行为与 Greetings 动画
 ================================ */
 
-.landing-stage {
-  position: relative;
-  width: 100%;
-  min-height: 100dvh;
-  background: var(--bg-void);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
+.landing-section {
+    position: relative;
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--bg-void);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
 }
 
 .greeting-wrap {
-  text-align: center;
-  padding: 0 24px;
+    position: relative;
+    text-align: center;
+    padding: 0 24px;
+    transform: translateY(-70px);
 }
 
 .greeting-text {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
-    "PingFang SC", sans-serif;
-  font-size: clamp(2rem, 5.2vw, 4.25rem);
-  font-weight: 280;
-  letter-spacing: 0.22em;
-  text-indent: 0.22em; /* 抵消末字字距带来的视觉偏右 */
-  line-height: 1.25;
-  color: var(--text-primary);
-  opacity: 0;
-  transform: translateY(18px);
-  filter: blur(6px);
-  animation: greetingReveal 1.35s var(--ease-silk) 0.18s forwards;
-}
-
-@keyframes greetingReveal {
-  0% {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+        "PingFang SC", sans-serif;
+    font-size: clamp(2rem, 5.2vw, 4.25rem);
+    font-weight: 280;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    /* 抵消末字字距带来的视觉偏右 */
+    line-height: 1.25;
+    color: var(--text-primary);
     opacity: 0;
     transform: translateY(18px);
     filter: blur(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
+    animation: greetingReveal 1.35s var(--ease-silk) 0.18s forwards;
+}
+
+@keyframes greetingReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(18px);
+        filter: blur(6px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
 }
 
 /* 下方内容区锚点 */
-.next-section {
-  min-height: 100dvh;
-  padding: 72px 8vw;
-  background: var(--bg-void);
-  color: var(--text-primary);
+.dashboard-section {
+    min-height: 100dvh;
+    padding: 72px 8vw;
+    background: var(--bg-void);
+    color: var(--text-primary);
 }
 
-/* =================
-   向下三角形箭头指引
-   ================= */
+/*
+=============
+Subtitle 动画
+============= */
+
+/* Subtitle positioning */
+.greeting-subtitle {
+    position: absolute;
+    top: calc(100% + 24px);
+    left: 50%;
+    transform: translateX(-50%);
+
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: clamp(0.85rem, 1.4vw, 1.15rem);
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+/* Typewriter effect */
+.typewriter {
+    display: block;
+    box-sizing: content-box;
+    width: 0;
+    overflow: hidden;
+    white-space: pre;
+    letter-spacing: 0;
+
+    border-right: 2px solid transparent;
+
+    animation:
+        subtitleTyping 1.6s steps(20, end) 0.85s both,
+        subtitleCaret 0.7s step-end 0.85s 5 forwards;
+}
+
+@keyframes subtitleTyping {
+    from {
+        width: 0;
+    }
+
+    to {
+        width: 20ch;
+    }
+}
+
+@keyframes subtitleCaret {
+
+    0%,
+    49% {
+        border-right-color: var(--text-muted);
+    }
+
+    50%,
+    100% {
+        border-right-color: transparent;
+    }
+}
+
+/* =================================
+   中空向上等边三角形：点击向下滚动
+   ================================= */
 
 .scroll-cue-btn {
-  position: absolute;
-  bottom: clamp(28px, 5vh, 52px);
-  left: 50%;
-  width: 60px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transform: translateX(-50%) translateY(10px);
-  animation:
-    cueEnter 1s var(--ease-silk) 0.85s forwards,
-    cueFloat 2.6s ease-in-out 1.85s infinite;
-  transition: opacity 0.35s ease;
+    --cue-delay: 3s;
+
+    position: absolute;
+    bottom: clamp(64px, 12vh, 128px);
+    left: 50%;
+
+    width: 70px;
+    height: 70px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateX(-50%) translateY(10px);
+
+    animation:
+        cueEnter 1s var(--ease-silk) var(--cue-delay) forwards,
+        cueFloat 2.6s ease-in-out calc(var(--cue-delay) + 1s) infinite,
+        cueEnable 0s linear var(--cue-delay) forwards;
 }
 
-/* 向下三角形 */
-.triangle-down {
-  width: 0;
-  height: 0;
-  border-left: 27px solid transparent;
-  border-right: 27px solid transparent;
-  border-top: 27px solid var(--text-muted);
-  transition:
-    transform 0.35s var(--ease-silk),
-    border-top-color 0.35s ease;
+/* SVG 真正描边、中心镂空，三边严格等长。 */
+.triangle-outline {
+    display: block;
+    width: 52px;
+    height: 52px;
+    overflow: visible;
+
+    fill: var(--text-muted);
+    stroke: none;
+
+    transform-origin: 50% 50%;
+    transition:
+        fill 0.3s ease,
+        filter 0.3s ease;
+    will-change: transform;
 }
 
-.scroll-cue-btn:hover .triangle-down,
-.scroll-cue-btn:focus-visible .triangle-down {
-  border-top-color: var(--text-primary);
-  transform: translateY(4px) scale(1.08);
+.scroll-cue-btn:hover .triangle-outline,
+.scroll-cue-btn:focus-visible .triangle-outline {
+    fill: var(--text-primary);
+    filter: drop-shadow(0 0 7px rgba(245, 245, 247, 0.25));
+    animation: triangleTwirl 950ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* 小幅逆转预备 -> 转满一圈 -> 轻微过冲 -> 回弹归位。 */
+@keyframes triangleTwirl {
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+
+    18% {
+        transform: rotate(-16deg) scale(0.92);
+    }
+
+    60% {
+        transform: rotate(305deg) scale(1.12);
+    }
+
+    82% {
+        transform: rotate(376deg) scale(0.98);
+    }
+
+    100% {
+        transform: rotate(360deg) scale(1);
+    }
 }
 
 .scroll-cue-btn:focus-visible {
-  outline: 1px solid rgba(245, 245, 247, 0.25);
-  border-radius: 999px;
+    outline: 1px solid rgba(245, 245, 247, 0.35);
+    border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .scroll-cue-btn:hover .triangle-outline,
+    .scroll-cue-btn:focus-visible .triangle-outline {
+        animation: none;
+    }
 }
 
 @keyframes cueEnter {
-  0% {
-    opacity: 0;
-    transform: translateX(-50%) translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
 }
 
 @keyframes cueFloat {
-  0%,
-  100% {
-    transform: translateX(-50%) translateY(0);
-  }
-  50% {
-    transform: translateX(-50%) translateY(7px);
-  }
+
+    0%,
+    100% {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    50% {
+        transform: translateX(-50%) translateY(7px);
+    }
+}
+
+@keyframes cueEnable {
+    to {
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+.scroll-cue-btn svg,
+.scroll-cue-btn svg * {
+    pointer-events: none;
 }
