@@ -5,10 +5,10 @@
 
     function initialize() {
 
-        const module = parentDoc.getElementById("course-schedule");
-        const overlay = parentDoc.getElementById("course-overlay");
-        const surface = parentDoc.getElementById("course-detail");
-        const closeBtn = parentDoc.getElementById("course-close");
+        const module = parentDoc.getElementById("dashboard-course-schedule");
+        const overlay = parentDoc.getElementById("course-schedule-overlay");
+        const surface = parentDoc.getElementById("course-schedule-surface");
+        const closeBtn = parentDoc.getElementById("course-schedule-close");
 
         if (!module || !overlay || !surface || !closeBtn) {
             return false;
@@ -40,7 +40,7 @@
             surface.style.height = originalRect.height + "px";
             surface.style.borderRadius = "22px";
 
-            overlay.classList.add("active");
+            overlay.classList.add("detail-overlay--open");
 
             surface.offsetHeight;
 
@@ -70,7 +70,7 @@
             surface.style.height = originalRect.height + "px";
             surface.style.borderRadius = "22px";
 
-            overlay.classList.remove("active");
+            overlay.classList.remove("detail-overlay--open");
 
             setTimeout(() => {
 

@@ -3,7 +3,7 @@
     const doc = window.parent.document;
     const win = window.parent;
 
-    const grid = doc.getElementById("timetable-grid");
+    const grid = doc.getElementById("course-timetable-grid");
     const form = doc.getElementById("course-form");
 
     if (!grid || !form || grid.dataset.initialized === "true") {
@@ -29,15 +29,15 @@
 
     const STORAGE_KEY = "uniplanner_courses";
 
-    const startSelect = doc.getElementById("course-start");
-    const endSelect = doc.getElementById("course-end");
+    const startSelect = doc.getElementById("course-form-start-time");
+    const endSelect = doc.getElementById("course-form-end-time");
 
-    const courseList = doc.getElementById("course-list");
-    const emptyMessage = doc.getElementById("course-empty");
+    const courseList = doc.getElementById("course-list-items");
+    const emptyMessage = doc.getElementById("course-list-empty");
 
-    const formHeading = doc.getElementById("form-heading");
-    const saveButton = doc.getElementById("course-save");
-    const cancelButton = doc.getElementById("course-cancel");
+    const formHeading = doc.getElementById("course-form-heading");
+    const saveButton = doc.getElementById("course-form-submit");
+    const cancelButton = doc.getElementById("course-form-cancel");
     const message = doc.getElementById("course-form-message");
 
     let courses = [];
@@ -136,19 +136,19 @@
         grid.replaceChildren();
 
         const timeColumn = doc.createElement("div");
-        timeColumn.className = "time-column";
+        timeColumn.className = "course-timetable__time-column";
 
         const timeHeading = doc.createElement("div");
-        timeHeading.className = "time-heading";
+        timeHeading.className = "course-timetable__time-heading";
         timeHeading.textContent = "TIME";
 
         const timeBody = doc.createElement("div");
-        timeBody.className = "time-body";
+        timeBody.className = "course-timetable__time-body";
 
         for (let hour = 6; hour <= 21; hour++) {
 
             const label = doc.createElement("div");
-            label.className = "time-label";
+            label.className = "course-timetable__time-label";
             label.textContent =
                 String(hour).padStart(2, "0") + ":00";
 
@@ -167,29 +167,29 @@
         DAYS.forEach((day, index) => {
 
             const column = doc.createElement("div");
-            column.className = "day-column";
+            column.className = "course-timetable__day-column";
 
             const heading = doc.createElement("div");
-            heading.className = "day-heading";
+            heading.className = "course-timetable__day-heading";
             heading.textContent = day;
 
             const body = doc.createElement("div");
-            body.className = "day-body";
+            body.className = "course-timetable__day-body";
             body.dataset.day = String(index + 1);
 
             const lines = doc.createElement("div");
-            lines.className = "hour-lines";
+            lines.className = "course-timetable__hour-lines";
 
             for (let hour = 0; hour < 15; hour++) {
 
                 const line = doc.createElement("div");
-                line.className = "hour-line";
+                line.className = "course-timetable__hour-line";
 
                 lines.appendChild(line);
             }
 
             const events = doc.createElement("div");
-            events.className = "course-events";
+            events.className = "course-timetable__events";
 
             body.append(lines, events);
             column.append(heading, body);
@@ -216,7 +216,7 @@
     function render() {
 
         // Clear previous events
-        grid.querySelectorAll(".course-events").forEach(
+        grid.querySelectorAll(".course-timetable__events").forEach(
             container => container.replaceChildren()
         );
 
@@ -229,14 +229,14 @@
         sorted.forEach(course => {
 
             const body = grid.querySelector(
-                `.day-body[data-day="${course.day}"]`
+                `.course-timetable__day-body[data-day="${course.day}"]`
             );
 
             if (!body) return;
 
             const event = doc.createElement("button");
             event.type = "button";
-            event.className = "course-event";
+            event.className = "course-timetable__event";
 
             const start = timeToMinutes(course.start);
             const end = timeToMinutes(course.end);
@@ -249,15 +249,15 @@
             event.style.background = course.color;
 
             const name = doc.createElement("span");
-            name.className = "course-event-name";
+            name.className = "course-timetable__event-name";
             name.textContent = course.name;
 
             const classroom = doc.createElement("span");
-            classroom.className = "course-event-info";
+            classroom.className = "course-timetable__event-classroom";
             classroom.textContent = course.classroom;
 
             const time = doc.createElement("span");
-            time.className = "course-event-time";
+            time.className = "course-timetable__event-time";
             time.textContent = course.start + " – " + course.end;
 
             event.append(name, classroom, time);
@@ -266,7 +266,7 @@
                 editCourse(course.id);
             });
 
-            body.querySelector(".course-events").appendChild(event);
+            body.querySelector(".course-timetable__events").appendChild(event);
         });
 
         renderCourseList();
@@ -290,19 +290,21 @@
         sorted.forEach(course => {
 
             const item = doc.createElement("div");
-            item.className = "course-list-item";
+            item.className = "course-list__item";
 
             const color = doc.createElement("div");
-            color.className = "course-list-color";
+            color.className = "course-list__color";
             color.style.background = course.color;
 
             const info = doc.createElement("div");
-            info.className = "course-list-info";
+            info.className = "course-list__info";
 
             const name = doc.createElement("strong");
+            name.className = "course-list__name";
             name.textContent = course.name;
 
             const details = doc.createElement("span");
+            details.className = "course-list__details";
             details.textContent =
                 DAYS[course.day - 1] + " · " +
                 course.start + " – " + course.end +
@@ -311,9 +313,10 @@
             info.append(name, details);
 
             const actions = doc.createElement("div");
-            actions.className = "course-list-actions";
+            actions.className = "course-list__actions";
 
             const editButton = doc.createElement("button");
+            editButton.className = "course-list__button";
             editButton.type = "button";
             editButton.textContent = "Edit";
 
@@ -322,6 +325,7 @@
             });
 
             const deleteButton = doc.createElement("button");
+            deleteButton.className = "course-list__button";
             deleteButton.type = "button";
             deleteButton.textContent = "Delete";
 
@@ -337,23 +341,21 @@
     }
 
     function renderDashboardPreview() {
-        const container = doc.querySelector(
-            "#course-schedule .module-content"
-        );
+        const container = doc.getElementById("dashboard-course-schedule-preview");
         if (!container) return;
 
         container.replaceChildren();
 
         if (!courses.length) {
             const empty = doc.createElement("div");
-            empty.className = "schedule-mini-empty";
+            empty.className = "course-preview__empty";
             empty.textContent = "No courses scheduled yet";
             container.appendChild(empty);
             return;
         }
 
         const miniGrid = doc.createElement("div");
-        miniGrid.className = "schedule-mini-grid";
+        miniGrid.className = "course-preview__grid";
 
         const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri"];
         const DAY_START = 360; // 06:00
@@ -363,14 +365,14 @@
             const dayNum = idx + 1;
 
             const col = doc.createElement("div");
-            col.className = "schedule-mini-col";
+            col.className = "course-preview__column";
 
             const header = doc.createElement("div");
-            header.className = "schedule-mini-day";
+            header.className = "course-preview__day";
             header.textContent = label;
 
             const track = doc.createElement("div");
-            track.className = "schedule-mini-track";
+            track.className = "course-preview__track";
 
             const dayCourses = courses.filter(c => c.day === dayNum);
 
@@ -383,7 +385,7 @@
                 const heightPct = Math.max(((end - start) / DAY_SPAN) * 100, 6);
 
                 const block = doc.createElement("div");
-                block.className = "schedule-mini-block";
+                block.className = "course-preview__event";
                 block.style.top = `${topPct}%`;
                 block.style.height = `${heightPct}%`;
                 block.style.background = course.color;
@@ -449,7 +451,7 @@
 
         form.reset();
 
-        doc.getElementById("course-id").value = "";
+        doc.getElementById("course-form-course-id").value = "";
 
         startSelect.value = "08:00";
         updateEndOptions("09:00");
@@ -471,7 +473,7 @@
 
         event.preventDefault();
 
-        const idInput = doc.getElementById("course-id");
+        const idInput = doc.getElementById("course-form-course-id");
         const editingId = idInput.value;
 
         const existing = courses.find(
@@ -486,21 +488,21 @@
                     : String(Date.now()) + Math.random()
             ),
 
-            name: doc.getElementById("course-name").value.trim(),
+            name: doc.getElementById("course-form-name").value.trim(),
 
             classroom: doc.getElementById(
-                "course-classroom"
+                "course-form-classroom"
             ).value.trim(),
 
             day: Number(
-                doc.getElementById("course-day").value
+                doc.getElementById("course-form-day").value
             ),
 
             start: startSelect.value,
             end: endSelect.value,
 
             color: getCourseColor(
-                Number(doc.getElementById("course-day").value),
+                Number(doc.getElementById("course-form-day").value),
                 startSelect.value,
                 endSelect.value,
                 editingId
@@ -549,13 +551,13 @@
 
         if (!course) return;
 
-        doc.getElementById("course-id").value = course.id;
-        doc.getElementById("course-name").value = course.name;
+        doc.getElementById("course-form-course-id").value = course.id;
+        doc.getElementById("course-form-name").value = course.name;
 
-        doc.getElementById("course-classroom").value =
+        doc.getElementById("course-form-classroom").value =
             course.classroom;
 
-        doc.getElementById("course-day").value = course.day;
+        doc.getElementById("course-form-day").value = course.day;
 
         startSelect.value = course.start;
         updateEndOptions(course.end);

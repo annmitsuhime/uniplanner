@@ -3,7 +3,7 @@
 Landing 首屏行为与 Greetings 动画
 ================================ */
 
-.landing-section {
+.landing {
     position: relative;
     width: 100%;
     min-height: 100dvh;
@@ -15,14 +15,14 @@ Landing 首屏行为与 Greetings 动画
     user-select: none;
 }
 
-.landing-title-wrap {
+.landing__title-group {
     position: relative;
     text-align: center;
     padding: 0 24px;
     transform: translateY(-70px);
 }
 
-.landing-title {
+.landing__title {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
         "PingFang SC", sans-serif;
@@ -36,10 +36,10 @@ Landing 首屏行为与 Greetings 动画
     opacity: 0;
     transform: translateY(18px);
     filter: blur(6px);
-    animation: greetingReveal 1.35s var(--ease-silk) 0.18s forwards;
+    animation: landing-title-reveal 1.35s var(--ease-silk) 0.18s forwards;
 }
 
-@keyframes greetingReveal {
+@keyframes landing-title-reveal {
     0% {
         opacity: 0;
         transform: translateY(18px);
@@ -53,21 +53,13 @@ Landing 首屏行为与 Greetings 动画
     }
 }
 
-/* 下方内容区锚点 */
-.dashboard-section {
-    min-height: 100dvh;
-    padding: 72px 8vw;
-    background: var(--bg-void);
-    color: var(--text-primary);
-}
-
 /*
 =============
 Subtitle 动画
 ============= */
 
 /* Subtitle positioning */
-.landing-subtitle-wrap {
+.landing__subtitle {
     position: absolute;
     top: calc(100% + 24px);
     left: 50%;
@@ -80,7 +72,7 @@ Subtitle 动画
 }
 
 /* Typewriter effect */
-.landing-typewriter {
+.landing__typewriter {
     display: block;
     box-sizing: content-box;
     width: 0;
@@ -91,11 +83,11 @@ Subtitle 动画
     border-right: 2px solid transparent;
 
     animation:
-        subtitleTyping 1.6s steps(20, end) 0.85s both,
-        subtitleCaret 0.7s step-end 0.85s 5 forwards;
+        landing-subtitle-typing 1.6s steps(20, end) 0.85s both,
+        landing-subtitle-caret 0.7s step-end 0.85s 5 forwards;
 }
 
-@keyframes subtitleTyping {
+@keyframes landing-subtitle-typing {
     from {
         width: 0;
     }
@@ -105,7 +97,7 @@ Subtitle 动画
     }
 }
 
-@keyframes subtitleCaret {
+@keyframes landing-subtitle-caret {
 
     0%,
     49% {
@@ -122,8 +114,8 @@ Subtitle 动画
    中空向上等边三角形：点击向下滚动
    ================================= */
 
-.landing-scroll-cue-btn {
-    --cue-delay: 3s;
+.landing__scroll-cue {
+    --landing-scroll-cue-delay: 3s;
 
     position: absolute;
     bottom: clamp(64px, 12vh, 128px);
@@ -147,13 +139,13 @@ Subtitle 动画
     transform: translateX(-50%) translateY(10px);
 
     animation:
-        cueEnter 1s var(--ease-silk) var(--cue-delay) forwards,
-        cueFloat 2.6s ease-in-out calc(var(--cue-delay) + 1s) infinite,
-        cueEnable 0s linear var(--cue-delay) forwards;
+        landing-scroll-cue-enter 1s var(--ease-silk) var(--landing-scroll-cue-delay) forwards,
+        landing-scroll-cue-float 2.6s ease-in-out calc(var(--landing-scroll-cue-delay) + 1s) infinite,
+        landing-scroll-cue-enable 0s linear var(--landing-scroll-cue-delay) forwards;
 }
 
 /* SVG 真正描边、中心镂空，三边严格等长。 */
-.triangle-outline {
+.landing__scroll-cue-icon {
     display: block;
     width: 52px;
     height: 52px;
@@ -169,15 +161,15 @@ Subtitle 动画
     will-change: transform;
 }
 
-.landing-scroll-cue-btn:hover .triangle-outline,
-.landing-scroll-cue-btn:focus-visible .triangle-outline {
+.landing__scroll-cue:hover .landing__scroll-cue-icon,
+.landing__scroll-cue:focus-visible .landing__scroll-cue-icon {
     fill: var(--text-primary);
     filter: drop-shadow(0 0 7px rgba(245, 245, 247, 0.25));
-    animation: triangleTwirl 950ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation: landing-scroll-cue-spin 950ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 /* 小幅逆转预备 -> 转满一圈 -> 轻微过冲 -> 回弹归位。 */
-@keyframes triangleTwirl {
+@keyframes landing-scroll-cue-spin {
     0% {
         transform: rotate(0deg) scale(1);
     }
@@ -199,20 +191,20 @@ Subtitle 动画
     }
 }
 
-.landing-scroll-cue-btn:focus-visible {
+.landing__scroll-cue:focus-visible {
     outline: 1px solid rgba(245, 245, 247, 0.35);
     border-radius: 999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-    .landing-scroll-cue-btn:hover .triangle-outline,
-    .landing-scroll-cue-btn:focus-visible .triangle-outline {
+    .landing__scroll-cue:hover .landing__scroll-cue-icon,
+    .landing__scroll-cue:focus-visible .landing__scroll-cue-icon {
         animation: none;
     }
 }
 
-@keyframes cueEnter {
+@keyframes landing-scroll-cue-enter {
     0% {
         opacity: 0;
         transform: translateX(-50%) translateY(10px);
@@ -224,7 +216,7 @@ Subtitle 动画
     }
 }
 
-@keyframes cueFloat {
+@keyframes landing-scroll-cue-float {
 
     0%,
     100% {
@@ -236,14 +228,14 @@ Subtitle 动画
     }
 }
 
-@keyframes cueEnable {
+@keyframes landing-scroll-cue-enable {
     to {
         visibility: visible;
         pointer-events: auto;
     }
 }
 
-.landing-scroll-cue-btn svg,
-.landing-scroll-cue-btn svg * {
+.landing__scroll-cue svg,
+.landing__scroll-cue svg * {
     pointer-events: none;
 }

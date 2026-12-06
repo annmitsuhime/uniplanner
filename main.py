@@ -34,25 +34,25 @@ st.markdown(f"<style>{combined_css}</style>", unsafe_allow_html=True)
 # 1. 首屏：纯黑背景 + Greetings + 中空正三角形滚动指引
 st.markdown(
     """
-    <section class="landing-section" id="landing-section" aria-label="Landing">
-        <div class="landing-title-wrap">
-            <h1 class="landing-title">WELCOME BACK</h1>
-            <div class="landing-subtitle-wrap">
-                <span class="landing-typewriter">Every Minute Counts.</span>
+    <section class="landing" id="landing" aria-label="Landing">
+        <div class="landing__title-group">
+            <h1 class="landing__title">WELCOME BACK</h1>
+            <div class="landing__subtitle">
+                <span class="landing__typewriter">Every Minute Counts.</span>
             </div>
         </div>
         <button
-            id="landing-scroll-cue-btn"
-            class="landing-scroll-cue-btn"
+            id="landing-scroll-cue"
+            class="landing__scroll-cue"
             type="button"
             aria-label="向下翻页"
         >
-            <svg class="triangle-outline" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <svg class="landing__scroll-cue-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
                 <path fill-rule="evenodd" d="M32 2 L57.981 47 L6.019 47 Z M32 16 L45.856 40 L18.144 40 Z"/>
             </svg>
         </button>
     </section>
-    <div id="content-start"></div>
+    <div id="dashboard-start"></div>
     """,
     unsafe_allow_html=True,
 )
@@ -60,38 +60,39 @@ st.markdown(
 # 2. 翻页后的Dashboard区域
 st.markdown(
     """
-    <section class="dashboard-section" id="dashboard-section">
-        <div class="dashboard-panel">
+    <section class="dashboard" id="dashboard">
+        <div class="dashboard__panel">
             <div
-                class="preview-module"
-                id="course-schedule"
+                class="dashboard-card dashboard-card--interactive"
+                id="dashboard-course-schedule"
                 role="button"
                 tabindex="0"
                 aria-label="Open Course Schedule"
             >
-                <div class="module-header">
-                    <span class="module-index">01</span>
-                    <h2 class="module-title">Course Schedule</h2>
+                <div class="dashboard-card__header">
+                    <span class="dashboard-card__index">01</span>
+                    <h2 class="dashboard-card__title">Course Schedule</h2>
                 </div>
-                <div class="module-content"></div>
+                <div class="dashboard-card__content course-preview" id="dashboard-course-schedule-preview"></div>
             </div>
-            <div class="preview-module" id="module-02">
-                <div class="module-header">
-                    <span class="module-index">02</span>
+            <div class="dashboard-card" id="dashboard-module-02">
+                <div class="dashboard-card__header">
+                    <span class="dashboard-card__index">02</span>
+                    <h2 class="dashboard-card__title">Notes</h2>
                 </div>
-                <div class="module-content"></div>
+                <div class="dashboard-card__content"></div>
             </div>
-            <div class="preview-module" id="module-03">
-                <div class="module-header">
-                    <span class="module-index">03</span>
+            <div class="dashboard-card" id="dashboard-module-03">
+                <div class="dashboard-card__header">
+                    <span class="dashboard-card__index">03</span>
                 </div>
-                <div class="module-content"></div>
+                <div class="dashboard-card__content"></div>
             </div>
-            <div class="preview-module" id="module-04">
-                <div class="module-header">
-                    <span class="module-index">04</span>
+            <div class="dashboard-card" id="dashboard-module-04">
+                <div class="dashboard-card__header">
+                    <span class="dashboard-card__index">04</span>
                 </div>
-                <div class="module-content"></div>
+                <div class="dashboard-card__content"></div>
             </div>
         </div>
     </section>

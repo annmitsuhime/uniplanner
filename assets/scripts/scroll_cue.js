@@ -1,4 +1,4 @@
-// assets/scroll_cue.js
+// assets/scripts/scroll_cue.js
 (function () {
     const parentWin = window.parent;
     const parentDoc = parentWin.document;
@@ -19,8 +19,8 @@
     parentWin.addEventListener("load", scrollToTopNow, { once: true });
 
     const bindScrollCue = () => {
-        const btn = parentDoc.getElementById("landing-scroll-cue-btn");
-        const target = parentDoc.getElementById("dashboard-section");
+        const btn = parentDoc.getElementById("landing-scroll-cue");
+        const target = parentDoc.getElementById("dashboard");
         if (btn && target && !btn.dataset.bound) {
             btn.dataset.bound = "true";
             btn.addEventListener("click", () => {

@@ -2,10 +2,11 @@
    Dashboard Layout
    ================================ */
 
-.dashboard-section {
+.dashboard {
     box-sizing: border-box;
     width: 100%;
     height: 100dvh;
+    min-height: 100dvh;
     padding: clamp(24px, 3vw, 48px);
 
     display: flex;
@@ -17,7 +18,7 @@
 }
 
 /* 外层半透明背景 */
-.dashboard-panel {
+.dashboard__panel {
     flex: 1;
     width: 100%;
     height: 100%;
@@ -38,7 +39,7 @@
 }
 
 /* 四个独立的 Preview 模块 */
-.preview-module {
+.dashboard-card {
     position: relative;
     min-width: 0;
     padding: 24px;
@@ -59,26 +60,30 @@
         border-color 0.35s var(--ease-silk);
 }
 
-.preview-module:hover {
+.dashboard-card:hover {
     background: rgba(255, 255, 255, 0.065);
     border-color: rgba(255, 255, 255, 0.16);
 }
 
+.dashboard-card--interactive {
+    cursor: pointer;
+}
+
 /* 模块标题 */
-.module-header {
+.dashboard-card__header {
     display: flex;
     align-items: center;
     gap: 14px;
 }
 
-.module-index {
+.dashboard-card__index {
     font-family: "SF Mono", Consolas, monospace;
     font-size: 0.75rem;
     color: var(--text-muted);
     letter-spacing: 0.1em;
 }
 
-.module-title {
+.dashboard-card__title {
     margin: 0;
     padding: 0;
 
@@ -89,7 +94,7 @@
 }
 
 /* 预留功能内容区域 */
-.module-content {
+.dashboard-card__content {
     flex: 1;
     min-height: 0;
     margin-top: 20px;
@@ -97,7 +102,7 @@
 
 /* 移动端适配 */
 @media (max-width: 768px) {
-    .dashboard-panel {
+    .dashboard__panel {
         grid-template-columns: 1fr;
         grid-template-rows: none;
         grid-auto-rows: minmax(240px, auto);
@@ -129,7 +134,7 @@
 }
 
 /* Overlay 开启 */
-.detail-overlay.active {
+.detail-overlay.detail-overlay--open {
     visibility: visible;
     pointer-events: auto;
 
@@ -138,7 +143,7 @@
 }
 
 /* 从原模块扩展的页面容器 */
-.detail-surface {
+.detail-overlay__surface {
     position: fixed;
 
     top: 0;
@@ -162,8 +167,15 @@
         border-radius 0.85s var(--ease-silk);
 }
 
+.detail-overlay__surface--scrollable {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.2) transparent;
+}
+
 /* 全屏状态 */
-.detail-overlay.active .detail-surface {
+.detail-overlay.detail-overlay--open .detail-overlay__surface {
     top: 0;
     left: 0;
 
@@ -174,7 +186,7 @@
 }
 
 /* 新页面关闭按钮 */
-.detail-close {
+.detail-overlay__close-button {
     position: absolute;
     top: 28px;
     right: 32px;
@@ -201,20 +213,20 @@
         background 0.3s ease;
 }
 
-.detail-overlay.active .detail-close {
+.detail-overlay.detail-overlay--open .detail-overlay__close-button {
     opacity: 1;
     transition-delay: 0.5s;
 }
 
-.detail-close:hover {
+.detail-overlay__close-button:hover {
     background: rgba(255,255,255,0.12);
 }
 
 /* 减少动态效果的用户设置 */
 @media (prefers-reduced-motion: reduce) {
     .detail-overlay,
-    .detail-surface,
-    .detail-close {
+    .detail-overlay__surface,
+    .detail-overlay__close-button {
         transition-duration: 0.01ms;
         transition-delay: 0ms;
     }
