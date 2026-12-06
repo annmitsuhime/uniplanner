@@ -1,0 +1,12 @@
+# Python 与虚拟环境
+.venv/
+__pycache__/
+*.py[cod]
+
+# 本地私有配置与环境变量
+local_config.py
+.env
+
+# 编辑器与系统临时文件
+.vscode/
+.DS_Store
