@@ -49,12 +49,37 @@
             <!-- Course management -->
             <section class="course-schedule__management-section">
 
-                <div class="course-schedule__section-heading">
-                    <div class="course-schedule__section-title-group">
-                        <span class="course-schedule__section-index">02</span>
-                        <h2 class="course-schedule__section-title">Manage Courses</h2>
-                    </div>
-                </div>
+                <div class="course-schedule__section-heading course-schedule__section-heading--management">
+					<div class="course-schedule__section-title-group">
+						<span class="course-schedule__section-index">02</span>
+						<h2 class="course-schedule__section-title">Manage Courses</h2>
+					</div>
+
+					<div class="course-schedule__transfer-actions">
+						<button
+							class="course-schedule__transfer-button"
+							id="course-schedule-import"
+							type="button"
+						>Import</button>
+
+						<button
+							class="course-schedule__transfer-button"
+							id="course-schedule-export"
+							type="button"
+						>Export</button>
+
+						<input
+							id="course-schedule-import-file"
+							type="file"
+							accept=".json,application/json"
+							hidden
+						>
+					</div>
+				</div>
+
+				<p class="course-schedule__transfer-message"
+				id="course-schedule-transfer-message"
+				role="status"></p>
 
                 <div class="course-schedule__management-grid">
 

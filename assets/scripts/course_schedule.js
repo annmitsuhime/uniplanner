@@ -39,6 +39,12 @@
     const saveButton = doc.getElementById("course-form-submit");
     const cancelButton = doc.getElementById("course-form-cancel");
     const message = doc.getElementById("course-form-message");
+	
+	const importButton = doc.getElementById("course-schedule-import");
+	const exportButton = doc.getElementById("course-schedule-export");
+
+	const importFile = doc.getElementById("course-schedule-import-file");
+	const transferMessage = doc.getElementById("course-schedule-transfer-message");
 
     let courses = [];
 
@@ -202,12 +208,12 @@
     // Save data
     // ---------------------------------
 
-    function persist() {
-        win.localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(courses)
-        );
-    }
+    function persist(nextCourses = courses) {
+		win.localStorage.setItem(
+			STORAGE_KEY,
+			JSON.stringify(nextCourses)
+		);
+	}
 
     // ---------------------------------
     // Render courses
@@ -270,6 +276,7 @@
         });
 
         renderCourseList();
+		renderDashboardPreview();
     }
 
     // ---------------------------------
@@ -401,11 +408,11 @@
         container.appendChild(miniGrid);
     }
 
-    function getCourseColor(day, start, end, excludeId) {
+    function getCourseColor(day, start, end, excludeId, source = courses) {
         const startTime = timeToMinutes(start);
         const endTime = timeToMinutes(end);
 
-        const neighborColors = courses
+        const neighborColors = source
             .filter(course => {
                 if (course.id === excludeId) return false;
                 if (course.day !== day) return false;
@@ -419,29 +426,144 @@
 
         return COLORS.find(
             color => !neighborColors.includes(color)
-        ) || COLORS[courses.length % COLORS.length];
+        ) || COLORS[source.length % COLORS.length];
     }
 
     // ---------------------------------
     // Check overlapping courses
     // ---------------------------------
 
-    function hasConflict(newCourse) {
+    function coursesOverlap(a, b) {
+		if (a.day !== b.day) return false;
 
-        const newStart = timeToMinutes(newCourse.start);
-        const newEnd = timeToMinutes(newCourse.end);
+		return timeToMinutes(a.start) < timeToMinutes(b.end) &&
+			timeToMinutes(a.end) > timeToMinutes(b.start);
+	}
 
-        return courses.some(course => {
+	function hasConflict(newCourse) {
+		return courses.some(course =>
+			course.id !== newCourse.id &&
+			coursesOverlap(course, newCourse)
+		);
+	}
+	
+	function normalizeImportedCourse(raw, index) {
+		const fail = () => {
+			throw new Error(`Invalid course at entry ${index + 1}.`);
+		};
 
-            if (course.id === newCourse.id) return false;
-            if (course.day !== newCourse.day) return false;
+		if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+			fail();
+		}
 
-            const oldStart = timeToMinutes(course.start);
-            const oldEnd = timeToMinutes(course.end);
+		const name = typeof raw.name === "string" ? raw.name.trim() : "";
+		const classroom = typeof raw.classroom === "string" ? raw.classroom.trim() : "";
 
-            return newStart < oldEnd && newEnd > oldStart;
-        });
-    }
+		const { day, start, end } = raw;
+
+		const timePattern = /^(?:[01]\d|2[0-3]):(?:00|30)$/;
+
+		if (
+			!name || name.length > 80 ||
+			!classroom || classroom.length > 80 ||
+			!Number.isInteger(day) || day < 1 || day > 5 ||
+			typeof start !== "string" || !timePattern.test(start) ||
+			typeof end !== "string" || !timePattern.test(end)
+		) {
+			fail();
+		}
+
+		if (
+			timeToMinutes(start) < 360 ||
+			timeToMinutes(end) > 1260 ||
+			timeToMinutes(start) >= timeToMinutes(end)
+		) {
+			fail();
+		}
+
+		const id = typeof raw.id === "string" && raw.id.trim()
+			? raw.id.trim()
+			: (
+				win.crypto?.randomUUID
+					? win.crypto.randomUUID()
+					: String(Date.now()) + Math.random()
+			);
+
+		const color = typeof raw.color === "string" &&
+					/^#[0-9a-f]{6}$/i.test(raw.color)
+			? raw.color
+			: null;
+
+		return { id, name, classroom, day, start, end, color };
+	}
+	
+	async function importCourses(file) {
+		const data = JSON.parse(await file.text());
+
+		if (!Array.isArray(data)) {
+			throw new Error("The JSON file must contain an array of courses.");
+		}
+
+		const imported = data.map(normalizeImportedCourse);
+
+		let merged = [...courses];
+		let replaced = 0;
+
+		for (const course of imported) {
+			const previousLength = merged.length;
+
+			merged = merged.filter(existing =>
+				existing.id !== course.id &&
+				!coursesOverlap(existing, course)
+			);
+
+			replaced += previousLength - merged.length;
+
+			course.color = course.color || getCourseColor(
+				course.day,
+				course.start,
+				course.end,
+				course.id,
+				merged
+			);
+
+			merged.push(course);
+		}
+
+		persist(merged);
+
+		courses = merged;
+
+		render();
+		resetForm();
+
+		transferMessage.textContent =
+			`Processed ${imported.length} courses. Replaced ${replaced} entries.`;
+	}
+	
+	function exportCourses() {
+		const blob = new win.Blob(
+			[JSON.stringify(courses, null, 4)],
+			{ type: "application/json" }
+		);
+
+		const url = win.URL.createObjectURL(blob);
+
+		const link = doc.createElement("a");
+		link.href = url;
+		link.download = "uniplanner_courses.json";
+
+		doc.body.appendChild(link);
+		link.click();
+		link.remove();
+
+		win.setTimeout(() => {
+			win.URL.revokeObjectURL(url);
+		}, 1000);
+
+		transferMessage.textContent =
+			`Exported ${courses.length} courses.`;
+	}
 
     // ---------------------------------
     // Reset form
@@ -593,9 +715,33 @@
     // ---------------------------------
     // Initialize
     // ---------------------------------
+	
+	importButton.addEventListener("click", () => {
+		importFile.click();
+	});
+
+	importFile.addEventListener("change", async () => {
+		const file = importFile.files[0];
+
+		importFile.value = "";
+
+		if (!file) return;
+
+		importButton.disabled = true;
+
+		try {
+			await importCourses(file);
+		} catch (error) {
+			transferMessage.textContent =
+				`Import failed: ${error.message}`;
+		} finally {
+			importButton.disabled = false;
+		}
+	});
+
+	exportButton.addEventListener("click", exportCourses);
 
     populateTimeOptions();
     buildTimetable();
     render();
-    renderDashboardPreview();
 })();

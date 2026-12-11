@@ -88,6 +88,58 @@
     font-size: 10px;
 }
 
+.course-schedule__section-heading--management {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.course-schedule__transfer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.course-schedule__transfer-button {
+    padding: 7px 14px;
+
+    border: 0px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+
+    background: rgba(255,255,255,0.035);
+    color: var(--text-muted);
+
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+
+    transition:
+        background 0.25s var(--ease-silk),
+        border-color 0.25s var(--ease-silk),
+        color 0.25s var(--ease-silk);
+}
+
+.course-schedule__transfer-button:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.25);
+    color: var(--text-primary);
+}
+
+.course-schedule__transfer-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.course-schedule__transfer-message {
+    margin: -8px 0 16px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.course-schedule__transfer-message:empty {
+    display: none;
+}
+
 /* Timetable */
 
 .course-timetable {

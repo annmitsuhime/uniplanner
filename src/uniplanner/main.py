@@ -1,8 +1,9 @@
 from pathlib import Path
+from textwrap import dedent
+
 import streamlit as st
 import streamlit.components.v1 as components
 
-from textwrap import dedent
 
 st.set_page_config(
     page_title="Greetings",
@@ -10,9 +11,11 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-SCRIPTS_DIR = Path(__file__).parent / "assets" / "scripts"
-STYLES_DIR = Path(__file__).parent / "assets" / "styles"
-COMPONENTS_DIR = Path(__file__).parent / "assets" / "components"
+PATH_ROOT = Path(__file__).resolve().parents[2]
+
+SCRIPTS_DIR = PATH_ROOT / "assets" / "scripts"
+STYLES_DIR = PATH_ROOT / "assets" / "styles"
+COMPONENTS_DIR = PATH_ROOT / "assets" / "components"
 
 def load_scripts(filename: str) -> str:
     return (SCRIPTS_DIR / filename).read_text(encoding="utf-8")
