@@ -17,6 +17,7 @@ uniplanner/
 │   │   ├── course_schedule.js
 │   │   ├── module_transition.js
 │   │   ├── scroll_cue.js
+│   │   ├── update_checker.js
 │   │   └── weather_widget.js
 │   └── styles/
 │       ├── base.css

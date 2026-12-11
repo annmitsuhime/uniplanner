@@ -41,6 +41,22 @@ st.markdown(f"<style>{combined_css}</style>", unsafe_allow_html=True)
 landing_html = dedent(
     """
     <section class="landing" id="landing" aria-label="Landing">
+        <div class="landing__version update-checker"
+            id="update-checker"
+            data-version="1.0.0">
+
+            <span class="update-checker__version">
+                UniPlanner v1.0.0
+            </span>
+
+            <a class="update-checker__link"
+            id="update-checker-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden>
+            </a>
+    </div>
+
         <div class="landing__weather weather-widget"
              id="landing-weather-widget"
              aria-label="Local weather">
@@ -204,6 +220,18 @@ components.html(
     f"""
     <script>
     {schedule_js}
+    </script>
+    """,
+    height=0,
+)
+
+# Project Update Check
+update_js = load_scripts("update_checker.js")
+
+components.html(
+    f"""
+    <script>
+    {update_js}
     </script>
     """,
     height=0,
