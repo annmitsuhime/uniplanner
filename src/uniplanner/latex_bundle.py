@@ -12,7 +12,12 @@ from pathlib import Path
 
 # Increment when the layout or the generated entries change.
 BUNDLE_VERSION = b"uniplanner-tex-v3"
-TEXT_MAPPING = Path(__file__).with_name("tex") / "tex-text.tec"
+TEX_ROOT = (
+    Path(sys._MEIPASS) / "tex"
+    if getattr(sys, "frozen", False)
+    else Path(__file__).with_name("tex")
+)
+TEXT_MAPPING = TEX_ROOT / "tex-text.tec"
 
 
 def cache_directory() -> Path:
@@ -71,12 +76,25 @@ def _write_bundle(archive: Path, output: Path, digest: str, mapping: bytes) -> N
                 raise ValueError(f"Missing offline TeX resource: {required}")
 
 
-def prepare_bundle() -> Path:
-    """Cache a content-addressed ZIP, publishing it only once fully written."""
+def _offline_archive() -> tuple[Path, str]:
+    if getattr(sys, "frozen", False):
+        archives = [
+            path for path in (TEX_ROOT / "retex").glob("*/*")
+            if path.is_file() and re.fullmatch(r"[0-9a-f]{64}", path.parent.name)
+        ]
+        if len(archives) != 1:
+            raise ValueError("Missing or ambiguous bundled TeX resource archive.")
+        archive = archives[0]
+        return archive, archive.parent.name
+
     import retex_data
 
-    archive = Path(retex_data.archive())
-    expected = retex_data.sha256()
+    return Path(retex_data.archive()), retex_data.sha256()
+
+
+def prepare_bundle() -> Path:
+    """Cache a content-addressed ZIP, publishing it only once fully written."""
+    archive, expected = _offline_archive()
     mapping = TEXT_MAPPING.read_bytes()
     key = hashlib.sha256(BUNDLE_VERSION + bytes.fromhex(expected) + mapping).hexdigest()
     root = cache_directory()

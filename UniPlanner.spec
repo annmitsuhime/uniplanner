@@ -1,18 +1,60 @@
 # -*- mode: python ; coding: utf-8 -*-
-from PyInstaller.utils.hooks import collect_all
-from PyInstaller.utils.hooks import copy_metadata
+import os
+import re
+import sysconfig
+from pathlib import Path
 
-datas = [('assets', 'assets'), ('src/uniplanner/main.py', 'src/uniplanner')]
-binaries = []
-hiddenimports = []
-datas += copy_metadata('streamlit', recursive=True)
-tmp_ret = collect_all('streamlit')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+import retex_data
+from PyInstaller.utils.hooks import collect_all, copy_metadata
+
+ROOT = Path(SPECPATH).resolve()
+SOURCE = ROOT / "src" / "uniplanner"
+
+TECTONIC_NAME = "tectonic.exe" if os.name == "nt" else "tectonic"
+TECTONIC = Path(sysconfig.get_path("scripts")) / TECTONIC_NAME
+TEX_ARCHIVE = Path(retex_data.archive()).resolve()
+TEX_SHA256 = retex_data.sha256().lower()
+if not re.fullmatch(r"[0-9a-f]{64}", TEX_SHA256):
+    raise SystemExit("Invalid retex-data archive checksum.")
+
+for required in (
+    SOURCE / "main.py",
+    SOURCE / "latex_compiler.py",
+    SOURCE / "latex_bundle.py",
+    SOURCE / "tex" / "tex-text.tec",
+    TECTONIC,
+    TEX_ARCHIVE,
+):
+    if not required.is_file():
+        raise SystemExit(f"Missing build resource: {required}. Check the source tree and uv sync --locked.")
+
+datas = [
+    (str(ROOT / "assets"), "assets"),
+    (str(SOURCE / "main.py"), "src/uniplanner"),
+    (str(SOURCE / "tex"), "tex"),
+    (str(TEX_ARCHIVE), f"tex/retex/{TEX_SHA256}"),
+]
+binaries = [(str(TECTONIC), "bin")]
+hiddenimports = ["latex_compiler", "latex_bundle", "retex_data"]
+
+datas += copy_metadata("streamlit", recursive=True)
+datas += copy_metadata("retex-data")
+datas += copy_metadata("tecto")
+
+for package in ("streamlit", "retex_data"):
+    package_datas, package_binaries, package_imports = collect_all(package)
+    # The archive is already included explicitly above, regardless of wheel layout.
+    datas += [
+        (source, destination) for source, destination in package_datas
+        if Path(source).resolve() != TEX_ARCHIVE
+    ]
+    binaries += package_binaries
+    hiddenimports += package_imports
 
 
 a = Analysis(
-    ['launcher.py'],
-    pathex=[],
+    [str(ROOT / 'launcher.py')],
+    pathex=[str(SOURCE)],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
@@ -48,6 +90,6 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=True,
-    upx_exclude=[],
+    upx_exclude=[TECTONIC_NAME],
     name='UniPlanner',
 )

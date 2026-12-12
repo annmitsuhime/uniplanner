@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import subprocess
+import sys
 import sysconfig
 import tarfile
 import tempfile
@@ -31,9 +32,17 @@ class CompilationError(Exception):
 
 
 def _executable() -> Path:
-    # tecto installs the native binary in this interpreter's scripts directory.
-    # Never search the document folder or the user's global PATH.
     name = "tectonic.exe" if os.name == "nt" else "tectonic"
+
+    if getattr(sys, "frozen", False):
+        executable = Path(sys._MEIPASS) / "bin" / name
+        if not executable.is_file():
+            raise CompilationError(
+                "Tectonic is missing from this UniPlanner distribution. "
+                "Reinstall or extract the complete application folder."
+            )
+        return executable
+
     executable = Path(sysconfig.get_path("scripts")) / name
     if not executable.is_file():
         raise CompilationError("Tectonic is missing. Run uv sync --locked and restart UniPlanner.")
@@ -59,9 +68,13 @@ def compile_latex(source: str, *, warnings: list[str] | None = None) -> bytes:
     try:
         bundle = prepare_bundle()
     except (ImportError, OSError, ValueError, tarfile.TarError, zipfile.BadZipFile) as exc:
+        hint = (
+            "Check local cache permissions and the complete application folder."
+            if getattr(sys, "frozen", False)
+            else "Check local cache permissions and run uv sync --locked."
+        )
         raise CompilationError(
-            "Could not prepare the offline TeX files. Check the local cache permissions "
-            f"and run uv sync --locked.\n{exc}"
+            f"Could not prepare the offline TeX files. {hint}\n{exc}"
         ) from exc
 
     # The first invocation creates the LaTeX format. Later runs reuse it.
