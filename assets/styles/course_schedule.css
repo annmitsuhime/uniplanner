@@ -293,6 +293,13 @@
     background: rgba(255,255,255,0.025);
 }
 
+/* Only the form should determine the management panels' height. */
+.course-schedule__list-panel {
+    contain: size;
+    display: flex;
+    flex-direction: column;
+}
+
 .course-schedule__panel-title {
     margin: 0 0 25px;
     font-size: 15px;
@@ -392,10 +399,14 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
 }
 
 .course-list__item {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 12px;
     padding: 14px;
@@ -428,6 +439,7 @@
 
 .course-list__details {
     display: block;
+    overflow-wrap: anywhere;
     margin-top: 5px;
     color: var(--text-muted);
     font-size: 10px;
@@ -466,6 +478,7 @@
 @media (max-width: 850px) {
     .course-schedule__management-grid {
         grid-template-columns: 1fr;
+        grid-auto-rows: 1fr;
     }
 
     .course-schedule__header {

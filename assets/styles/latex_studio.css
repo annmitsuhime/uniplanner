@@ -1,0 +1,308 @@
+.latex-studio {
+    box-sizing: border-box;
+    min-height: 100%;
+    height: auto;
+    padding: clamp(48px, 5vw, 76px) clamp(32px, 5vw, 76px) 28px;
+    /* Keep text legible even when the browser cannot blur the dashboard. */
+    background: #0e0e0e;
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", sans-serif;
+    display: flex;
+    flex-direction: column;
+}
+
+.latex-studio__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.latex-studio__eyebrow,
+.latex-studio__section-index {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+}
+
+.latex-studio__title {
+    margin: 14px 0 8px;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    color: var(--text-primary);
+}
+
+.latex-studio__subtitle {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.latex-studio__mode {
+    padding: 10px 15px;
+    border: 0px;
+    border-radius: 30px;
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+}
+
+.latex-studio__auto-compile {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.latex-studio__switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.latex-studio__switch {
+    position: relative;
+    width: 34px;
+    height: 19px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.12);
+    transition: background 0.3s var(--ease-silk);
+}
+
+.latex-studio__switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.45);
+    transition: transform 0.3s var(--ease-silk), background 0.3s var(--ease-silk);
+}
+
+.latex-studio__switch-input:checked + .latex-studio__switch {
+    background: #e5e5e5;
+}
+
+.latex-studio__switch-input:checked + .latex-studio__switch::after {
+    transform: translateX(15px);
+    background: #222;
+}
+
+.latex-studio__switch-input:focus-visible + .latex-studio__switch {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 4px;
+}
+
+.detail-overlay__close-button.detail-overlay__close-button--borderless {
+    border: 0px;
+}
+
+.latex-studio__toolbar,
+.latex-studio__actions,
+.latex-studio__footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.latex-studio__toolbar,
+.latex-studio__footer {
+    justify-content: space-between;
+}
+
+.latex-studio__toolbar { margin-bottom: 18px; }
+.latex-studio__footer {
+    margin-top: 12px;
+    justify-content: flex-end;
+}
+
+.latex-studio__button,
+.latex-studio__filename {
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 7px 12px;
+    border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.035);
+    color: var(--text-primary);
+    font-size: 11px;
+    font-family: inherit;
+}
+
+.latex-studio__button {
+    border: 0px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.25s var(--ease-silk), color 0.25s var(--ease-silk);
+}
+
+.latex-studio__button:hover:not(:disabled) {
+    background: rgba(255,255,255,0.08);
+    color: var(--text-primary);
+}
+
+.latex-studio__button--primary,
+.latex-studio__button--primary:hover:not(:disabled) {
+    background: #f0f0f0;
+    color: #111;
+}
+
+.latex-studio__button:disabled { opacity: 0.4; cursor: default; }
+.latex-studio__filename { width: 140px; }
+.latex-studio__label { color: var(--text-muted); font-size: 11px; }
+
+.latex-studio__workspace {
+    flex: none;
+    min-height: 300px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.018);
+}
+
+.latex-studio__panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.latex-studio__panel + .latex-studio__panel {
+    border-left: 1px solid rgba(255,255,255,0.09);
+}
+
+.latex-studio__section-heading,
+.latex-studio__section-title-group {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.latex-studio__section-heading {
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.latex-studio__section-title { margin: 0; font-size: 15px; font-weight: 500; color: var(--text-primary); }
+.latex-studio__section-description { color: var(--text-muted); font-family: monospace; font-size: 10px; }
+
+.latex-editor {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+    background: rgba(0,0,0,0.18);
+}
+
+.latex-editor__gutter,
+.latex-editor__input,
+.latex-editor__highlight {
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+    padding: 16px 12px;
+    font: 13px/22px "SF Mono", Consolas, monospace;
+    letter-spacing: normal;
+    tab-size: 4;
+    white-space: pre;
+    font-variant-ligatures: none;
+}
+
+.latex-editor__gutter {
+    flex: 0 0 48px;
+    text-align: right;
+    overflow: hidden;
+    color: var(--text-muted);
+    border-right: 1px solid rgba(255,255,255,0.065);
+    user-select: none;
+}
+
+.latex-editor__body { flex: 1; min-width: 0; position: relative; overflow: hidden; }
+
+.latex-editor__input,
+.latex-editor__highlight {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: scroll;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.2) transparent;
+    border-radius: 0;
+    background: transparent;
+}
+
+.latex-editor__highlight { color: var(--text-primary); pointer-events: none; scrollbar-color: transparent transparent; }
+.latex-editor__input { resize: none; outline: none; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--text-primary); }
+.latex-editor__input::selection { background: rgba(120,145,185,0.3); }
+.latex-editor__command { color: #a9bbdc; }
+.latex-editor__comment { color: #828a85; }
+.latex-editor__delimiter { color: #c9b998; }
+
+.latex-preview {
+    box-sizing: content-box;
+    flex: none;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 210 / 297;
+    padding-top: 56px;
+    position: relative;
+    background: #171717;
+    overflow: hidden;
+}
+.latex-preview__empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; margin: 0; color: var(--text-muted); font-size: 12px; text-align: center; }
+.latex-preview__empty[hidden] { display: none; }
+.latex-preview__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #171717; }
+.latex-preview__frame--pending { opacity: 0; pointer-events: none; }
+
+.latex-studio__status {
+    margin: 0 6px 0 0;
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 10px;
+}
+.latex-studio__status--success { color: #a6c1ab; }
+.latex-studio__status--warning { color: #d7bd8a; }
+.latex-studio__status--error { color: #e6a3a3; }
+.latex-studio__diagnostics { margin-top: 10px; flex-shrink: 0; }
+.latex-studio__diagnostics-title { font-size: 11px; color: var(--text-muted); cursor: pointer; }
+.latex-studio__log { max-height: 150px; overflow: auto; margin: 8px 0 0; padding: 12px; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; color: var(--text-muted); font: 11px/1.5 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.latex-card-preview { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.latex-card-preview__filename { font: 11px "SF Mono", Consolas, monospace; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.latex-card-preview__source { flex: 1; overflow: hidden; margin: 0; padding: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.025); font: 11px/1.65 "SF Mono", Consolas, monospace; color: var(--text-muted); white-space: pre; }
+
+@media (max-width: 850px) {
+    .latex-studio__header { align-items: flex-start; flex-direction: column; gap: 14px; }
+    .latex-studio__workspace { grid-template-columns: 1fr; grid-template-rows: 420px auto; }
+    .latex-studio__panel + .latex-studio__panel {
+        border-left: 0;
+        border-top: 1px solid rgba(255,255,255,0.09);
+    }
+}
+
+@media (max-width: 500px) {
+    .latex-studio { padding: 70px 16px 24px; }
+    .latex-studio__section-description { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .latex-studio__switch,
+    .latex-studio__switch::after { transition: none; }
+}

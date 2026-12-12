@@ -39,6 +39,10 @@
 | `course-form` | 新增/编辑课程表单 | `course_schedule.css` |
 | `course-list` | 已有课程列表及操作 | `course_schedule.css` |
 | `course-preview` | Dashboard 中的小型课程表 | `course_schedule.css` |
+| `latex-studio` | LaTeX 工作区布局、工具栏与编译状态 | `latex_studio.css` |
+| `latex-editor` | 源码编辑器、行号、语法高亮 | `latex_studio.css` |
+| `latex-preview` | PDF 预览区域 | `latex_studio.css` |
+| `latex-card-preview` | Dashboard 中的 LaTeX 草稿预览 | `latex_studio.css` |
 
 `base.css` 只负责全局主题及 Streamlit 框架适配。Streamlit 的 `data-testid`、`.block-container`、`.anchor-link`、`#MainMenu` 等框架选择器不得自行重命名。动画使用组件前缀的 kebab-case，例如 `landing-scroll-cue-enter`；局部 CSS 变量同样加组件前缀，全局主题变量保留。
 
@@ -74,12 +78,12 @@ const preview = document.getElementById("dashboard-task-list-preview");
 
 ```bash
 python tools/check_dom_names.py
-streamlit run main.py
+streamlit run src/uniplanner/main.py
 ```
 
 检查脚本无第三方依赖，覆盖当前项目使用的字面量 HTML、BEM class、重复 ID、常见 JS DOM 选择器、CSS 选择器和 `label[for]`；不是完整的 JS/CSS parser，复杂动态拼接仍需人工或浏览器测试。
 
-### 本次验证
+### 原命名迁移的验证记录
 
 - Python 语法检查及 3 个 JS 文件的 Node.js 语法检查通过。
 - 静态检查：82 个自定义 class、26 个唯一 ID、109 个去重后的选择器/label 引用，通过。
@@ -88,7 +92,7 @@ streamlit run main.py
 - 原有 `renderDashboardPreview()` 只在初始化调用，课程增删改后预览不立即刷新；本次命名重构未改这一业务逻辑。localStorage key `uniplanner_courses` 和数据结构保持不变。
 - 本次只覆盖提供的 9 个源文件；如另有未上传的模块依赖旧 ID/class，请按照下表迁移。
 
-## 6. 迁移对照
+## 6. 原命名迁移对照
 
 ### Class
 
@@ -202,3 +206,10 @@ streamlit run main.py
 | `triangleTwirl` | `landing-scroll-cue-spin` |
 
 另新增显式 class 用于原先通过标签选择器定位的表单、标题、列表按钮等，以及 `dashboard-card--interactive`、`detail-overlay__surface--scrollable`、`course-form__button` 等基础/变体类。
+
+
+## 7. LaTeX Studio
+
+第二张卡片使用 `dashboard-latex-studio`，对应 `latex-studio-overlay`、`latex-studio-surface` 和 `latex-studio-close`。卡片草稿采用 `latex-card-preview`，文件名和源码通过 `latex-card-preview-filename` 和 `latex-card-preview-source` 更新。
+
+工作区使用 `latex-editor-input`、`latex-preview` 和 `latex-studio-status` 绑定编辑、预览和编译状态。Tectonic 是固定的离线引擎。浏览器草稿继续使用 `uniplanner_latex_draft`。

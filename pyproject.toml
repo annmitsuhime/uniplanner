@@ -5,7 +5,9 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
+    "retex-data==2026.1.0",
     "streamlit>=1.68.0",
+    "tecto==0.17.0",
 ]
 
 [project.scripts]

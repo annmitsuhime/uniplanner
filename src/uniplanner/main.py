@@ -1,8 +1,11 @@
+import json
 from pathlib import Path
 from textwrap import dedent
 
 import streamlit as st
 import streamlit.components.v1 as components
+
+from latex_compiler import start_compiler
 
 
 st.set_page_config(
@@ -33,6 +36,7 @@ combined_css = "\n\n".join([
     load_styles("weather_widget.css"),
     load_styles("dashboard.css"),
     load_styles("course_schedule.css"),
+    load_styles("latex_studio.css"),
 ])
 
 st.markdown(f"<style>{combined_css}</style>", unsafe_allow_html=True)
@@ -155,12 +159,21 @@ st.markdown(
                 </div>
                 <div class="dashboard-card__content course-preview" id="dashboard-course-schedule-preview"></div>
             </div>
-            <div class="dashboard-card" id="dashboard-module-02">
+            <div
+                class="dashboard-card dashboard-card--interactive"
+                id="dashboard-latex-studio"
+                role="button"
+                tabindex="0"
+                aria-label="Open LaTeX Studio"
+            >
                 <div class="dashboard-card__header">
                     <span class="dashboard-card__index">02</span>
-                    <h2 class="dashboard-card__title">Notes</h2>
+                    <h2 class="dashboard-card__title">LaTeX Studio</h2>
                 </div>
-                <div class="dashboard-card__content"></div>
+                <div class="dashboard-card__content latex-card-preview">
+                    <span class="latex-card-preview__filename" id="latex-card-preview-filename">main.tex</span>
+                    <div class="latex-card-preview__source" id="latex-card-preview-source"></div>
+                </div>
             </div>
             <div class="dashboard-card" id="dashboard-module-03">
                 <div class="dashboard-card__header">
@@ -187,6 +200,9 @@ st.markdown(
 course_schedule_html = load_components("course_schedule.html")
 
 st.html(course_schedule_html)
+
+# LaTeX Studio
+st.html(load_components("latex_studio.html"))
 
 # 4. Scroll Cue
 scroll_js = load_scripts("scroll_cue.js")
@@ -232,6 +248,30 @@ components.html(
     f"""
     <script>
     {update_js}
+    </script>
+    """,
+    height=0,
+)
+
+# LaTeX Studio functionality
+@st.cache_resource
+def get_latex_compiler():
+    return start_compiler()
+
+
+try:
+    compiler_url, compiler_token = get_latex_compiler()
+    compiler_config = {"url": compiler_url, "token": compiler_token}
+except OSError:
+    compiler_config = {}
+
+latex_js = load_scripts("latex_studio.js")
+
+components.html(
+    f"""
+    <script>
+    window.latexCompilerConfig = {json.dumps(compiler_config)};
+    {latex_js}
     </script>
     """,
     height=0,
