@@ -1,34 +1,34 @@
-(function initializeStudio(attempt = 0) {
+(function initializeLatexEditor(attempt = 0) {
     const win = window.parent;
     const doc = win.document;
     const config = window.latexCompilerConfig;
-    const studio = doc.getElementById("latex-studio");
-    const card = doc.getElementById("dashboard-latex-studio");
-    const overlay = doc.getElementById("latex-studio-overlay");
+    const latexEditor = doc.getElementById("latex-editor");
+    const card = doc.getElementById("dashboard-latex-editor");
+    const overlay = doc.getElementById("latex-editor-overlay");
 
     // Streamlit can mount the script's iframe before st.html finishes.
-    if (!studio || !card || !overlay || !doc.getElementById("latex-editor-input") || !doc.getElementById("latex-studio-auto-compile")) {
-        if (attempt < 150) win.setTimeout(() => initializeStudio(attempt + 1), 100);
+    if (!latexEditor || !card || !overlay || !doc.getElementById("latex-editor-input") || !doc.getElementById("latex-editor-auto-compile")) {
+        if (attempt < 150) win.setTimeout(() => initializeLatexEditor(attempt + 1), 100);
         return;
     }
-    if (studio.dataset.initialized === "true") return;
-    studio.dataset.initialized = "true";
+    if (latexEditor.dataset.initialized === "true") return;
+    latexEditor.dataset.initialized = "true";
 
     const editor = doc.getElementById("latex-editor-input");
     const gutter = doc.getElementById("latex-editor-gutter");
     const highlight = doc.getElementById("latex-editor-highlight");
-    const filename = doc.getElementById("latex-studio-filename");
-    const importFile = doc.getElementById("latex-studio-import-file");
-    const importButton = doc.getElementById("latex-studio-import");
-    const autoCompile = doc.getElementById("latex-studio-auto-compile");
-    const exportPdf = doc.getElementById("latex-studio-export-pdf");
-    const status = doc.getElementById("latex-studio-status");
-    const saveStatus = doc.getElementById("latex-studio-save-status");
-    const diagnostics = doc.getElementById("latex-studio-diagnostics");
-    const log = doc.getElementById("latex-studio-log");
+    const filename = doc.getElementById("latex-editor-filename");
+    const importFile = doc.getElementById("latex-editor-import-file");
+    const importButton = doc.getElementById("latex-editor-import");
+    const autoCompile = doc.getElementById("latex-editor-auto-compile");
+    const exportPdf = doc.getElementById("latex-editor-export-pdf");
+    const status = doc.getElementById("latex-editor-status");
+    const saveStatus = doc.getElementById("latex-editor-save-status");
+    const diagnostics = doc.getElementById("latex-editor-diagnostics");
+    const log = doc.getElementById("latex-editor-log");
     const preview = doc.getElementById("latex-preview");
     const empty = doc.getElementById("latex-preview-empty");
-    const previewLabel = doc.getElementById("latex-studio-preview-label");
+    const previewLabel = doc.getElementById("latex-editor-preview-label");
     const cardFilename = doc.getElementById("latex-card-preview-filename");
     const cardSource = doc.getElementById("latex-card-preview-source");
 
@@ -63,12 +63,12 @@ Let us define a function:
 
     function setStatus(message, state = "") {
         status.textContent = message;
-        status.classList.remove("latex-studio__status--success");
-        status.classList.remove("latex-studio__status--error");
-        status.classList.remove("latex-studio__status--warning");
-        if (state === "warning") status.classList.add("latex-studio__status--warning");
-        if (state === "success") status.classList.add("latex-studio__status--success");
-        if (state === "error") status.classList.add("latex-studio__status--error");
+        status.classList.remove("latex-editor__status--success");
+        status.classList.remove("latex-editor__status--error");
+        status.classList.remove("latex-editor__status--warning");
+        if (state === "warning") status.classList.add("latex-editor__status--warning");
+        if (state === "success") status.classList.add("latex-editor__status--success");
+        if (state === "error") status.classList.add("latex-editor__status--error");
     }
 
     function safeFilename() {
@@ -192,7 +192,7 @@ Let us define a function:
 
         const commit = () => {
             if (staging !== item) return;
-            if (targetRevision !== revision || !studio.isConnected) return discardStaging();
+            if (targetRevision !== revision || !latexEditor.isConnected) return discardStaging();
             win.clearTimeout(item.timer);
             staging = null;
             frame.classList.remove("latex-preview__frame--pending");
@@ -212,7 +212,7 @@ Let us define a function:
     }
 
     async function compile(mode) {
-        if (!studio.isConnected || !opened) return;
+        if (!latexEditor.isConnected || !opened) return;
         if (mode === "auto" && !autoCompile.checked) return;
         pending = null;
         if (!config?.url || !config?.token) {
@@ -260,7 +260,7 @@ Let us define a function:
                 throw new Error(result.error || "Compilation failed.");
             }
             const blob = await response.blob();
-            if (targetRevision !== revision || !studio.isConnected) return;
+            if (targetRevision !== revision || !latexEditor.isConnected) return;
             if (blob.type !== "application/pdf" || !blob.size) throw new Error("Invalid PDF response.");
 
             showPdf(blob, targetRevision);
@@ -274,7 +274,7 @@ Let us define a function:
                 setStatus("Compiled successfully", "success");
             }
         } catch (error) {
-            if (targetRevision !== revision || !studio.isConnected) return;
+            if (targetRevision !== revision || !latexEditor.isConnected) return;
             log.textContent = error.name === "TimeoutError"
                 ? "The local compiler did not respond in time. Select Compile to retry."
                 : error.message;
@@ -325,7 +325,7 @@ Let us define a function:
     });
 
     filename.addEventListener("input", persist);
-    doc.getElementById("latex-studio-compile").addEventListener("click", () => {
+    doc.getElementById("latex-editor-compile").addEventListener("click", () => {
         queueCompile(0, "manual");
     });
 
@@ -344,7 +344,7 @@ Let us define a function:
         }
     });
 
-    doc.getElementById("latex-studio-new").addEventListener("click", () => {
+    doc.getElementById("latex-editor-new").addEventListener("click", () => {
         if (editor.value !== TEMPLATE && editor.value.trim() && !win.confirm("Replace the current draft? Export it first to keep a copy.")) return;
         replaceDocument(TEMPLATE, "main.tex");
     });
@@ -372,7 +372,7 @@ Let us define a function:
         }
     });
 
-    doc.getElementById("latex-studio-export-tex").addEventListener("click", () => {
+    doc.getElementById("latex-editor-export-tex").addEventListener("click", () => {
         download(new win.Blob([editor.value], { type: "text/plain;charset=utf-8" }), safeFilename());
     });
     exportPdf.addEventListener("click", () => {
@@ -392,7 +392,7 @@ Let us define a function:
     persist();
 
     function updateVisibility() {
-        if (!studio.isConnected) {
+        if (!latexEditor.isConnected) {
             observer.disconnect();
             cancelQueuedCompile();
             clearPreview();

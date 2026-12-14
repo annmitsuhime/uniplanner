@@ -39,8 +39,7 @@
 | `course-form` | 新增/编辑课程表单 | `course_schedule.css` |
 | `course-list` | 已有课程列表及操作 | `course_schedule.css` |
 | `course-preview` | Dashboard 中的小型课程表 | `course_schedule.css` |
-| `latex-studio` | LaTeX 工作区布局、工具栏与编译状态 | `latex_studio.css` |
-| `latex-editor` | 源码编辑器、行号、语法高亮 | `latex_studio.css` |
+| `latex-editor` | LaTeX 工作区布局、源码编辑器、工具栏与编译状态 | `latex_studio.css` |
 | `latex-preview` | PDF 预览区域 | `latex_studio.css` |
 | `latex-card-preview` | Dashboard 中的 LaTeX 草稿预览 | `latex_studio.css` |
 
@@ -208,8 +207,8 @@ streamlit run src/uniplanner/main.py
 另新增显式 class 用于原先通过标签选择器定位的表单、标题、列表按钮等，以及 `dashboard-card--interactive`、`detail-overlay__surface--scrollable`、`course-form__button` 等基础/变体类。
 
 
-## 7. LaTeX Studio
+## 7. LaTeX Editor
 
-第二张卡片使用 `dashboard-latex-studio`，对应 `latex-studio-overlay`、`latex-studio-surface` 和 `latex-studio-close`。卡片草稿采用 `latex-card-preview`，文件名和源码通过 `latex-card-preview-filename` 和 `latex-card-preview-source` 更新。
+工作区根节点使用 `.latex-editor` / `#latex-editor`，源码输入区为 `latex-editor__source`；第二张 Dashboard 卡片使用 `dashboard-latex-editor`，对应 `latex-editor-overlay`、`latex-editor-surface` 和 `latex-editor-close`。卡片草稿采用 `latex-card-preview`，文件名和源码通过 `latex-card-preview-filename` 和 `latex-card-preview-source` 更新。
 
-工作区使用 `latex-editor-input`、`latex-preview` 和 `latex-studio-status` 绑定编辑、预览和编译状态。Tectonic 是固定的离线引擎。浏览器草稿继续使用 `uniplanner_latex_draft`。
+输入控件使用 `latex-editor-input`，预览使用 `latex-preview`，编译状态使用 `latex-editor-status`。Tectonic 是固定的离线引擎。浏览器草稿继续使用 `uniplanner_latex_draft`。

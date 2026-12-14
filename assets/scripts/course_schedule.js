@@ -27,6 +27,7 @@
         "#7770A5"
     ];
 
+    const MAX_SIMULTANEOUS_COURSES = 3;
     const STORAGE_KEY = "uniplanner_courses";
 
     const startSelect = doc.getElementById("course-form-start-time");
@@ -227,6 +228,7 @@
         );
 
         // Sort by start time
+        const courseLayouts = getCourseLayouts(courses);
         const sorted = [...courses].sort((a, b) => {
             return a.day - b.day ||
                 timeToMinutes(a.start) - timeToMinutes(b.start);
@@ -252,6 +254,7 @@
 
             event.style.top = top + "px";
             event.style.height = height + "px";
+            positionInLane(event, courseLayouts.get(course.id), 5);
             event.style.background = course.color;
 
             const name = doc.createElement("span");
@@ -277,6 +280,63 @@
 
         renderCourseList();
 		renderDashboardPreview();
+    }
+
+    function getCourseLayouts(source) {
+        const layouts = new Map();
+        const dayGroups = new Map();
+
+        source.forEach(course => {
+            if (!dayGroups.has(course.day)) dayGroups.set(course.day, []);
+            dayGroups.get(course.day).push(course);
+        });
+
+        dayGroups.forEach(dayCourses => {
+            const sorted = [...dayCourses].sort((a, b) =>
+                timeToMinutes(a.start) - timeToMinutes(b.start) ||
+                timeToMinutes(a.end) - timeToMinutes(b.end) ||
+                String(a.id).localeCompare(String(b.id))
+            );
+            let component = [];
+            let componentEnd = -Infinity;
+
+            const assignComponent = () => {
+                if (!component.length) return;
+                const laneEnds = [];
+                const assignments = [];
+
+                component.forEach(course => {
+                    const start = timeToMinutes(course.start);
+                    const lane = laneEnds.findIndex(end => end <= start);
+                    const laneIndex = lane === -1 ? laneEnds.length : lane;
+                    laneEnds[laneIndex] = timeToMinutes(course.end);
+                    assignments.push({ course, laneIndex });
+                });
+
+                assignments.forEach(({ course, laneIndex }) => {
+                    layouts.set(course.id, { laneIndex, laneCount: laneEnds.length });
+                });
+                component = [];
+                componentEnd = -Infinity;
+            };
+
+            sorted.forEach(course => {
+                const start = timeToMinutes(course.start);
+                const end = timeToMinutes(course.end);
+                if (component.length && start >= componentEnd) assignComponent();
+                component.push(course);
+                componentEnd = Math.max(componentEnd, end);
+            });
+            assignComponent();
+        });
+
+        return layouts;
+    }
+
+    function positionInLane(element, layout, horizontalInset) {
+        const laneWidth = 100 / layout.laneCount;
+        element.style.left = `calc(${layout.laneIndex * laneWidth}% + ${horizontalInset}px)`;
+        element.style.width = `calc(${laneWidth}% - ${horizontalInset * 2}px)`;
     }
 
     // ---------------------------------
@@ -317,7 +377,35 @@
                 course.start + " – " + course.end +
                 " · " + course.classroom;
 
-            info.append(name, details);
+            const colorOptions = doc.createElement("div");
+            colorOptions.className = "course-list__color-options";
+            colorOptions.setAttribute("role", "group");
+            colorOptions.setAttribute("aria-label", `Color options for ${course.name}`);
+
+            COLORS.forEach(presetColor => {
+                const colorButton = doc.createElement("button");
+                colorButton.className = "course-list__color-option";
+                colorButton.type = "button";
+                colorButton.style.backgroundColor = presetColor;
+                colorButton.title = `Set ${course.name} color to ${presetColor}`;
+                colorButton.setAttribute(
+                    "aria-label",
+                    `Set ${course.name} color to ${presetColor}`
+                );
+                colorButton.setAttribute(
+                    "aria-pressed",
+                    String(course.color?.toLowerCase() === presetColor.toLowerCase())
+                );
+                colorButton.addEventListener("click", () => {
+                    if (course.color?.toLowerCase() === presetColor.toLowerCase()) return;
+                    course.color = presetColor;
+                    persist();
+                    render();
+                });
+                colorOptions.appendChild(colorButton);
+            });
+
+            info.append(name, details, colorOptions);
 
             const actions = doc.createElement("div");
             actions.className = "course-list__actions";
@@ -367,6 +455,7 @@
         const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri"];
         const DAY_START = 360; // 06:00
         const DAY_SPAN = 900;  // 06:00 到 21:00 共 900 分钟
+        const courseLayouts = getCourseLayouts(courses);
 
         DAY_SHORT.forEach((label, idx) => {
             const dayNum = idx + 1;
@@ -395,6 +484,7 @@
                 block.className = "course-preview__event";
                 block.style.top = `${topPct}%`;
                 block.style.height = `${heightPct}%`;
+                positionInLane(block, courseLayouts.get(course.id), 2);
                 block.style.background = course.color;
                 block.title = `${course.name} (${course.start}–${course.end})`;
 
@@ -408,6 +498,30 @@
         container.appendChild(miniGrid);
     }
 
+    function exceedsCourseLimit(candidate, source = courses) {
+        const candidateStart = timeToMinutes(candidate.start);
+        const candidateEnd = timeToMinutes(candidate.end);
+        const relevant = source.filter(course =>
+            course.id !== candidate.id &&
+            course.day === candidate.day &&
+            timeToMinutes(course.start) < candidateEnd &&
+            timeToMinutes(course.end) > candidateStart
+        );
+        const changePoints = new Set([candidateStart]);
+
+        relevant.forEach(course => {
+            const start = timeToMinutes(course.start);
+            if (start > candidateStart && start < candidateEnd) changePoints.add(start);
+        });
+
+        return [...changePoints].some(time =>
+            relevant.filter(course =>
+                timeToMinutes(course.start) <= time &&
+                timeToMinutes(course.end) > time
+            ).length >= MAX_SIMULTANEOUS_COURSES
+        );
+    }
+
     function getCourseColor(day, start, end, excludeId, source = courses) {
         const startTime = timeToMinutes(start);
         const endTime = timeToMinutes(end);
@@ -417,9 +531,12 @@
                 if (course.id === excludeId) return false;
                 if (course.day !== day) return false;
 
+                const otherStart = timeToMinutes(course.start);
+                const otherEnd = timeToMinutes(course.end);
                 return (
-                    timeToMinutes(course.end) === startTime ||
-                    timeToMinutes(course.start) === endTime
+                    (otherStart < endTime && otherEnd > startTime) ||
+                    otherEnd === startTime ||
+                    otherStart === endTime
                 );
             })
             .map(course => course.color);
@@ -430,23 +547,9 @@
     }
 
     // ---------------------------------
-    // Check overlapping courses
+    // Import/export
     // ---------------------------------
 
-    function coursesOverlap(a, b) {
-		if (a.day !== b.day) return false;
-
-		return timeToMinutes(a.start) < timeToMinutes(b.end) &&
-			timeToMinutes(a.end) > timeToMinutes(b.start);
-	}
-
-	function hasConflict(newCourse) {
-		return courses.some(course =>
-			course.id !== newCourse.id &&
-			coursesOverlap(course, newCourse)
-		);
-	}
-	
 	function normalizeImportedCourse(raw, index) {
 		const fail = () => {
 			throw new Error(`Invalid course at entry ${index + 1}.`);
@@ -513,11 +616,14 @@
 			const previousLength = merged.length;
 
 			merged = merged.filter(existing =>
-				existing.id !== course.id &&
-				!coursesOverlap(existing, course)
+				existing.id !== course.id
 			);
 
 			replaced += previousLength - merged.length;
+
+			if (exceedsCourseLimit(course, merged)) {
+				throw new Error(`At most ${MAX_SIMULTANEOUS_COURSES} courses can overlap at the same time.`);
+			}
 
 			course.color = course.color || getCourseColor(
 				course.day,
@@ -623,7 +729,7 @@
             start: startSelect.value,
             end: endSelect.value,
 
-            color: getCourseColor(
+            color: existing?.color || getCourseColor(
                 Number(doc.getElementById("course-form-day").value),
                 startSelect.value,
                 endSelect.value,
@@ -640,9 +746,8 @@
             return;
         }
 
-        if (hasConflict(course)) {
-            message.textContent =
-                "This time overlaps with another course.";
+        if (exceedsCourseLimit(course)) {
+            message.textContent = `At most ${MAX_SIMULTANEOUS_COURSES} courses can overlap at the same time.`;
             return;
         }
 

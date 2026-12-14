@@ -1,50 +1,50 @@
-<div class="detail-overlay" id="latex-studio-overlay">
-    <div class="detail-overlay__surface detail-overlay__surface--scrollable" id="latex-studio-surface">
-        <button class="detail-overlay__close-button detail-overlay__close-button--borderless" id="latex-studio-close" type="button" aria-label="Close LaTeX Studio">×</button>
+<div class="detail-overlay" id="latex-editor-overlay">
+    <div class="detail-overlay__surface detail-overlay__surface--scrollable" id="latex-editor-surface">
+        <button class="detail-overlay__close-button detail-overlay__close-button--borderless" id="latex-editor-close" type="button" aria-label="Close LaTeX Editor">×</button>
 
-        <main class="latex-studio" id="latex-studio">
-            <header class="latex-studio__header">
-                <div class="latex-studio__header-copy">
-                    <span class="latex-studio__eyebrow">UNIPLANNER / ACADEMIC</span>
-                    <h1 class="latex-studio__title">LaTeX Studio</h1>
-                    <p class="latex-studio__subtitle">Write, compile, and refine your documents.</p>
+        <main class="latex-editor" id="latex-editor">
+            <header class="latex-editor__header">
+                <div class="latex-editor__header-copy">
+                    <span class="latex-editor__eyebrow">UNIPLANNER / ACADEMIC</span>
+                    <h1 class="latex-editor__title">LaTeX Editor</h1>
+                    <p class="latex-editor__subtitle">Write, compile, and refine your documents.</p>
                 </div>
-                <label class="latex-studio__mode latex-studio__auto-compile" for="latex-studio-auto-compile">
+                <label class="latex-editor__mode latex-editor__auto-compile" for="latex-editor-auto-compile">
                     <span>AUTO COMPILE</span>
-                    <input class="latex-studio__switch-input" id="latex-studio-auto-compile" type="checkbox" role="switch" checked>
-                    <span class="latex-studio__switch" aria-hidden="true"></span>
+                    <input class="latex-editor__switch-input" id="latex-editor-auto-compile" type="checkbox" role="switch" checked>
+                    <span class="latex-editor__switch" aria-hidden="true"></span>
                 </label>
             </header>
 
-            <div class="latex-studio__toolbar">
-                <div class="latex-studio__actions">
-                    <button class="latex-studio__button" id="latex-studio-new" type="button">New</button>
-                    <button class="latex-studio__button" id="latex-studio-import" type="button">Open .tex</button>
-                    <input id="latex-studio-import-file" type="file" accept=".tex,text/plain" hidden>
-                    <label class="latex-studio__label" for="latex-studio-filename">File</label>
-                    <input class="latex-studio__filename" id="latex-studio-filename" value="main.tex" maxlength="120" spellcheck="false">
+            <div class="latex-editor__toolbar">
+                <div class="latex-editor__actions">
+                    <button class="latex-editor__button" id="latex-editor-new" type="button">New</button>
+                    <button class="latex-editor__button" id="latex-editor-import" type="button">Open .tex</button>
+                    <input id="latex-editor-import-file" type="file" accept=".tex,text/plain" hidden>
+                    <label class="latex-editor__label" for="latex-editor-filename">File</label>
+                    <input class="latex-editor__filename" id="latex-editor-filename" value="main.tex" maxlength="120" spellcheck="false">
                 </div>
-                <div class="latex-studio__actions">
-                    <span class="latex-studio__status"
-                        id="latex-studio-status"
+                <div class="latex-editor__actions">
+                    <span class="latex-editor__status"
+                        id="latex-editor-status"
                         role="status"
                         aria-live="polite">Ready</span>
-                    <button class="latex-studio__button" id="latex-studio-compile" type="button">Compile</button>
-                    <button class="latex-studio__button" id="latex-studio-export-tex" type="button">Export .tex</button>
-                    <button class="latex-studio__button latex-studio__button--primary" id="latex-studio-export-pdf" type="button" disabled>Export .pdf</button>
+                    <button class="latex-editor__button" id="latex-editor-compile" type="button">Compile</button>
+                    <button class="latex-editor__button" id="latex-editor-export-tex" type="button">Export .tex</button>
+                    <button class="latex-editor__button latex-editor__button--primary" id="latex-editor-export-pdf" type="button" disabled>Export .pdf</button>
                 </div>
             </div>
 
-            <div class="latex-studio__workspace">
-                <section class="latex-studio__panel">
-                    <div class="latex-studio__section-heading">
-                        <div class="latex-studio__section-title-group">
-                            <span class="latex-studio__section-index">01</span>
-                            <h2 class="latex-studio__section-title">Source</h2>
+            <div class="latex-editor__workspace">
+                <section class="latex-editor__panel">
+                    <div class="latex-editor__section-heading">
+                        <div class="latex-editor__section-title-group">
+                            <span class="latex-editor__section-index">01</span>
+                            <h2 class="latex-editor__section-title">Source</h2>
                         </div>
-                        <span class="latex-studio__section-description">UTF-8 / LATEX</span>
+                        <span class="latex-editor__section-description">UTF-8 / LATEX</span>
                     </div>
-                    <div class="latex-editor">
+                    <div class="latex-editor__source">
                         <div class="latex-editor__gutter" id="latex-editor-gutter" aria-hidden="true"></div>
                         <div class="latex-editor__body">
                             <pre class="latex-editor__highlight" id="latex-editor-highlight" aria-hidden="true"></pre>
@@ -53,13 +53,13 @@
                     </div>
                 </section>
 
-                <section class="latex-studio__panel">
-                    <div class="latex-studio__section-heading">
-                        <div class="latex-studio__section-title-group">
-                            <span class="latex-studio__section-index">02</span>
-                            <h2 class="latex-studio__section-title">Preview</h2>
+                <section class="latex-editor__panel">
+                    <div class="latex-editor__section-heading">
+                        <div class="latex-editor__section-title-group">
+                            <span class="latex-editor__section-index">02</span>
+                            <h2 class="latex-editor__section-title">Preview</h2>
                         </div>
-                        <span class="latex-studio__section-description" id="latex-studio-preview-label">PDF DOCUMENT</span>
+                        <span class="latex-editor__section-description" id="latex-editor-preview-label">PDF DOCUMENT</span>
                     </div>
                     <div class="latex-preview" id="latex-preview">
                         <p class="latex-preview__empty" id="latex-preview-empty">Your compiled document will appear here.</p>
@@ -67,12 +67,12 @@
                 </section>
             </div>
 
-            <div class="latex-studio__footer">
-                <span class="latex-studio__section-description" id="latex-studio-save-status">LOCAL DRAFT</span>
+            <div class="latex-editor__footer">
+                <span class="latex-editor__section-description" id="latex-editor-save-status">LOCAL DRAFT</span>
             </div>
-            <details class="latex-studio__diagnostics" id="latex-studio-diagnostics" hidden>
-                <summary class="latex-studio__diagnostics-title">Compilation log</summary>
-                <pre class="latex-studio__log" id="latex-studio-log"></pre>
+            <details class="latex-editor__diagnostics" id="latex-editor-diagnostics" hidden>
+                <summary class="latex-editor__diagnostics-title">Compilation log</summary>
+                <pre class="latex-editor__log" id="latex-editor-log"></pre>
             </details>
         </main>
     </div>

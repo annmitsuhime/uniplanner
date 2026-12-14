@@ -47,10 +47,10 @@ landing_html = dedent(
     <section class="landing" id="landing" aria-label="Landing">
         <div class="landing__version update-checker"
             id="update-checker"
-            data-version="1.1.0">
+            data-version="1.1.1">
 
             <span class="update-checker__version">
-                UniPlanner v1.1.0
+                UniPlanner v1.1.1
             </span>
 
             <a class="update-checker__link"
@@ -161,14 +161,14 @@ st.markdown(
             </div>
             <div
                 class="dashboard-card dashboard-card--interactive"
-                id="dashboard-latex-studio"
+                id="dashboard-latex-editor"
                 role="button"
                 tabindex="0"
-                aria-label="Open LaTeX Studio"
+                aria-label="Open LaTeX Editor"
             >
                 <div class="dashboard-card__header">
                     <span class="dashboard-card__index">02</span>
-                    <h2 class="dashboard-card__title">LaTeX Studio</h2>
+                    <h2 class="dashboard-card__title">LaTeX Editor</h2>
                 </div>
                 <div class="dashboard-card__content latex-card-preview">
                     <span class="latex-card-preview__filename" id="latex-card-preview-filename">main.tex</span>
@@ -201,7 +201,7 @@ course_schedule_html = load_components("course_schedule.html")
 
 st.html(course_schedule_html)
 
-# LaTeX Studio
+# LaTeX Editor
 st.html(load_components("latex_studio.html"))
 
 # 4. Scroll Cue
@@ -253,7 +253,7 @@ components.html(
     height=0,
 )
 
-# LaTeX Studio functionality
+# LaTeX Editor functionality
 @st.cache_resource
 def get_latex_compiler():
     return start_compiler()
