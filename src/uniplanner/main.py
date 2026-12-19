@@ -47,10 +47,10 @@ landing_html = dedent(
     <section class="landing" id="landing" aria-label="Landing">
         <div class="landing__version update-checker"
             id="update-checker"
-            data-version="1.1.1">
+            data-version="1.1.2">
 
             <span class="update-checker__version">
-                UniPlanner v1.1.1
+                UniPlanner v1.1.2
             </span>
 
             <a class="update-checker__link"

@@ -15,7 +15,7 @@
     latexEditor.dataset.initialized = "true";
 
     const editor = doc.getElementById("latex-editor-input");
-    const gutter = doc.getElementById("latex-editor-gutter");
+    const lineNumbers = doc.getElementById("latex-editor-line-numbers");
     const highlight = doc.getElementById("latex-editor-highlight");
     const filename = doc.getElementById("latex-editor-filename");
     const importFile = doc.getElementById("latex-editor-import-file");
@@ -34,21 +34,18 @@
 
     const STORAGE_KEY = "uniplanner_latex_draft";
     const MAX_SOURCE_BYTES = 512 * 1024;
-    const TEMPLATE = String.raw`\documentclass[11pt,a4paper]{article}
-\usepackage{geometry}
-\usepackage{amsmath}
+    const TEMPLATE = String.raw`\documentclass{article}
+\usepackage{xeCJK}
+\IfFontExistsTF{Microsoft YaHei}{
+    \setCJKmainfont{Microsoft YaHei}
+}{
+    \setCJKmainfont{SourceHanSansCN-Regular.otf}
+}
 
 \begin{document}
-
-\section{Introduction}
-
-Let us define a function:
-\[
-    f(x) = \sum_{i=1}^{n} x_i^2.
-\]
-
-\end{document}
-`;
+\null % 让空文档也能预览
+% 在这里写正文
+\end{document}`;
 
     let revision = 0;
     let compiledRevision = -1;
@@ -93,7 +90,8 @@ Let us define a function:
     function syncScroll() {
         highlight.scrollTop = editor.scrollTop;
         highlight.scrollLeft = editor.scrollLeft;
-        gutter.scrollTop = editor.scrollTop;
+        // The textarea's horizontal scrollbar gives it a larger vertical scroll range.
+        lineNumbers.style.transform = `translateY(${-editor.scrollTop}px)`;
     }
 
     function renderEditor() {
@@ -115,7 +113,7 @@ Let us define a function:
 
         fragment.append(doc.createTextNode(source.slice(last) + "\n"));
         highlight.replaceChildren(fragment);
-        gutter.textContent = source.split("\n").map((_, index) => index + 1).join("\n") + "\n";
+        lineNumbers.textContent = source.split("\n").map((_, index) => index + 1).join("\n");
         syncScroll();
     }
 
@@ -209,6 +207,64 @@ Let us define a function:
         // Request a whole page in both the Chromium and Firefox PDF viewers.
         frame.src = url + "#view=Fit&zoom=page-fit";
         preview.appendChild(frame);
+    }
+
+    function bindResourceList({ route, toggle, panel, search, message, groups, unit, emptyMessage }) {
+        let catalog = null;
+        let loading = false;
+
+        function render() {
+            if (catalog === null) return;
+            const query = search.value.trim().toLowerCase();
+            let visible = 0;
+            let total = 0;
+            for (const { key, list, unavailable } of groups) {
+                const names = catalog[key] ?? [];
+                if (unavailable) unavailable.hidden = catalog[key] !== null;
+                const matches = names.filter(name => name.toLowerCase().includes(query));
+                total += names.length;
+                visible += matches.length;
+                const items = doc.createDocumentFragment();
+                for (const name of matches) {
+                    const item = doc.createElement("li");
+                    item.textContent = name;
+                    items.append(item);
+                }
+                list.replaceChildren(items);
+            }
+            message.textContent = visible ? `${visible} of ${total} ${unit}` : emptyMessage;
+        }
+
+        function setExpanded(show) {
+            panel.hidden = !show;
+            toggle.setAttribute("aria-expanded", String(show));
+        }
+
+        toggle.addEventListener("click", async () => {
+            const show = panel.hidden;
+            setExpanded(show);
+            if (!show || loading) return;
+            if (catalog !== null) return render();
+            loading = true;
+            message.textContent = "Loading local list…";
+            try {
+                if (!config?.url || !config?.token) throw new Error("Local compiler is unavailable.");
+                const response = await win.fetch(new win.URL(route, config.url), {
+                    headers: { "X-UniPlanner-Token": config.token },
+                    signal: win.AbortSignal.timeout(30000)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || "Could not load the local list.");
+                catalog = result;
+                render();
+            } catch (error) {
+                catalog = null;
+                message.textContent = `List unavailable: ${error.message}`;
+            } finally {
+                loading = false;
+            }
+        });
+        search.addEventListener("input", render);
     }
 
     async function compile(mode) {
@@ -325,6 +381,32 @@ Let us define a function:
     });
 
     filename.addEventListener("input", persist);
+    bindResourceList({
+        route: "/packages",
+        toggle: doc.getElementById("latex-editor-packages-toggle"),
+        panel: doc.getElementById("latex-editor-packages-panel"),
+        search: doc.getElementById("latex-editor-packages-search"),
+        message: doc.getElementById("latex-editor-packages-status"),
+        groups: [{ key: "files", list: doc.getElementById("latex-editor-packages-list") }],
+        unit: "files",
+        emptyMessage: "No matching files in this offline bundle."
+    });
+    bindResourceList({
+        route: "/fonts",
+        toggle: doc.getElementById("latex-editor-fonts-toggle"),
+        panel: doc.getElementById("latex-editor-fonts-panel"),
+        search: doc.getElementById("latex-editor-fonts-search"),
+        message: doc.getElementById("latex-editor-fonts-status"),
+        groups: [
+            {
+                key: "system", list: doc.getElementById("latex-editor-fonts-system-list"),
+                unavailable: doc.getElementById("latex-editor-fonts-system-unavailable")
+            },
+            { key: "bundled", list: doc.getElementById("latex-editor-fonts-bundled-list") }
+        ],
+        unit: "font entries",
+        emptyMessage: "No matching fonts."
+    });
     doc.getElementById("latex-editor-compile").addEventListener("click", () => {
         queueCompile(0, "manual");
     });

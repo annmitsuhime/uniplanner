@@ -1,0 +1,8 @@
+% UniPlanner loads this only when the original compile reports missing Han glyphs.
+% Use a bundled static font by filename; no system font lookup is required.
+\RequirePackage{xeCJK}
+\AddToHookNext{class/after}{%
+  \setCJKmainfont{SourceHanSansCN-Regular.otf}[AutoFakeBold,ItalicFont=SourceHanSansCN-Regular.otf,BoldItalicFont=SourceHanSansCN-Regular.otf]%
+  \setCJKsansfont{SourceHanSansCN-Regular.otf}[AutoFakeBold,ItalicFont=SourceHanSansCN-Regular.otf,BoldItalicFont=SourceHanSansCN-Regular.otf]%
+  \setCJKmonofont{SourceHanSansCN-Regular.otf}[AutoFakeBold,ItalicFont=SourceHanSansCN-Regular.otf,BoldItalicFont=SourceHanSansCN-Regular.otf]%
+}%

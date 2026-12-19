@@ -23,6 +23,8 @@
                     <input id="latex-editor-import-file" type="file" accept=".tex,text/plain" hidden>
                     <label class="latex-editor__label" for="latex-editor-filename">File</label>
                     <input class="latex-editor__filename" id="latex-editor-filename" value="main.tex" maxlength="120" spellcheck="false">
+                    <button class="latex-editor__button" id="latex-editor-fonts-toggle" type="button" aria-expanded="false" aria-controls="latex-editor-fonts-panel">Available fonts</button>
+                    <button class="latex-editor__button" id="latex-editor-packages-toggle" type="button" aria-expanded="false" aria-controls="latex-editor-packages-panel">Available packages</button>
                 </div>
                 <div class="latex-editor__actions">
                     <span class="latex-editor__status"
@@ -35,6 +37,26 @@
                 </div>
             </div>
 
+            <div class="latex-editor__resource-panel" id="latex-editor-fonts-panel" hidden>
+                <p class="latex-editor__resource-note">Detected fonts are candidates. The list does not check glyph coverage or PDF embedding.</p>
+                <label class="latex-editor__label" for="latex-editor-fonts-search">Filter by font family or filename</label>
+                <input class="latex-editor__resource-search" id="latex-editor-fonts-search" type="search" placeholder="e.g. Microsoft YaHei" autocomplete="off" spellcheck="false">
+                <p class="latex-editor__resource-note" id="latex-editor-fonts-status" role="status"></p>
+                <h3 class="latex-editor__resource-heading">System font families</h3>
+                <p class="latex-editor__resource-note" id="latex-editor-fonts-system-unavailable" hidden>System font discovery is unavailable on this machine.</p>
+                <ul class="latex-editor__resource-list" id="latex-editor-fonts-system-list"></ul>
+                <h3 class="latex-editor__resource-heading">Bundled font files</h3>
+                <ul class="latex-editor__resource-list" id="latex-editor-fonts-bundled-list"></ul>
+            </div>
+
+            <div class="latex-editor__resource-panel" id="latex-editor-packages-panel" hidden>
+                <p class="latex-editor__resource-note">Files in this offline bundle: packages (.sty) and document classes (.cls). Fonts and external tools are not listed.</p>
+                <label class="latex-editor__label" for="latex-editor-packages-search">Filter by filename</label>
+                <input class="latex-editor__resource-search" id="latex-editor-packages-search" type="search" placeholder="e.g. colortbl.sty" autocomplete="off" spellcheck="false">
+                <p class="latex-editor__resource-note" id="latex-editor-packages-status" role="status"></p>
+                <ul class="latex-editor__resource-list" id="latex-editor-packages-list"></ul>
+            </div>
+
             <div class="latex-editor__workspace">
                 <section class="latex-editor__panel">
                     <div class="latex-editor__section-heading">
@@ -45,7 +67,7 @@
                         <span class="latex-editor__section-description">UTF-8 / LATEX</span>
                     </div>
                     <div class="latex-editor__source">
-                        <div class="latex-editor__gutter" id="latex-editor-gutter" aria-hidden="true"></div>
+                        <div class="latex-editor__gutter" id="latex-editor-gutter" aria-hidden="true"><div id="latex-editor-line-numbers"></div></div>
                         <div class="latex-editor__body">
                             <pre class="latex-editor__highlight" id="latex-editor-highlight" aria-hidden="true"></pre>
                             <textarea class="latex-editor__input" id="latex-editor-input" aria-label="LaTeX source" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>

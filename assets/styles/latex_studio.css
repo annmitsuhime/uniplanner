@@ -229,7 +229,7 @@
 .latex-editor__gutter {
     flex: 0 0 48px;
     text-align: right;
-    overflow: hidden;
+    overflow: clip;
     color: var(--text-muted);
     border-right: 1px solid rgba(255,255,255,0.065);
     user-select: none;
@@ -284,6 +284,12 @@
 .latex-editor__status--error { color: #e6a3a3; }
 .latex-editor__diagnostics { margin-top: 10px; flex-shrink: 0; }
 .latex-editor__diagnostics-title { font-size: 11px; color: var(--text-muted); cursor: pointer; }
+
+.latex-editor__resource-panel { margin-top: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; }
+.latex-editor__resource-note { margin: 0 0 8px; color: var(--text-muted); font-size: 11px; }
+.latex-editor__resource-heading { margin: 8px 0 4px; font-size: 12px; }
+.latex-editor__resource-search { box-sizing: border-box; display: block; width: min(100%, 280px); margin: 4px 0 8px; padding: 7px 9px; border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; background: rgba(255,255,255,0.04); color: inherit; font: 11px monospace; }
+.latex-editor__resource-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr)); gap: 4px 12px; max-height: 180px; overflow: auto; margin: 0; padding: 0; list-style: none; color: var(--text-muted); font: 11px/1.5 monospace; overflow-wrap: anywhere; }
 .latex-editor__log { max-height: 150px; overflow: auto; margin: 8px 0 0; padding: 12px; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; color: var(--text-muted); font: 11px/1.5 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .latex-card-preview { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
